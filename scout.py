@@ -29,6 +29,10 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v3.2.4: keywords match at word starts, and short ones as whole words
+("metr" no longer matches "Metropolitan"); a section lists every new item from the
+labs' own feeds and pages, whatever its score, never cut off; old stories resurfaced
+by the AI Incident Database feed are skipped.
 Changes in v3.2.3: on-topic items lose less to noise words, and "customer" is not
 noise when an agent is mentioned; keywords for threat trackers and for agents and
 money. Feedback now arrives through the inbox (run-scout.sh applies it).
@@ -63,7 +67,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v3.2.3"
+VERSION = "v3.2.4"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -187,7 +191,7 @@ KEYWORDS = {
         "loss of control", "alignment", "unsanctioned", "unauthoriz", "sandbox",
         "rsi index",
         # v3.2: incident and legal words the v3.1 run undervalued
-        "lawsuit", "sues ", "sued", "attorney general", "criminal investigation",
+        "lawsuit", "sues", "sued", "attorney general", "criminal investigation",
         "impersonat", "breach", "cyberattack", "incident report", "hack",
         # v3.2.3: threat-intelligence reports
         "threat tracker", "gtig"],
@@ -219,8 +223,21 @@ NEW_DEVELOPMENT = ["ruling", "settle", "verdict", "charged", "indict", "fined", 
 # Items that never mention AI cannot reach the relevant tiers, whatever their source:
 # security, court and regulator feeds carry much that is not about AI.
 AI_TERMS = re.compile(r"\b(ai|a\.i\.|agi|llms?|gpts?|agents?|agentic|chatbots?|models?|"
-                      r"artificial intelligence|machine learning|neural|openai|anthropic|deepmind|"
+                      r"artificial intelligence|machine learning|neural|openai|anthropic|deepmind|metr|"
                       r"gemini|claude|grok|copilot|frontier|superintelligen\w*|alignment)\b")
+# v3.2.4: keywords match at word starts, so "metr" no longer matches "Metropolitan".
+# Short or acronym keywords must also end at a word boundary; the rest are stems
+# ("impersonat", "liabil", "hack") and may run on ("impersonating", "hackers").
+WHOLE_WORD = {"metr", "aisi", "agi", "xai", "gtig", "usdc", "sued", "sues", "rsi index", "deal",
+              "stock", "shares", "ipo date", "vals", "epoch", "meta", "google"}
+_RX = {}
+def has(k, hay):
+    rx = _RX.get(k)
+    if rx is None:
+        tail = r"\b" if k in WHOLE_WORD else ""
+        rx = _RX[k] = re.compile(r"(?<![a-z0-9])" + re.escape(k.strip()) + tail)
+    return bool(rx.search(hay))
+
 TOP_N = 15                      # "Read first": full detail and full texts
 REFERENCES_URL = "https://raw.githubusercontent.com/ai-takeoff/timeline/main/REFERENCES.md"
 MIN_SCORE = 4
@@ -423,10 +440,10 @@ def score(item):
     s, hits, core = 0, [], 0
     for w, words in KEYWORDS.items():
         for k in words:
-            if k in hay:
+            if has(k, hay):
                 s += w + LEARNED["keyword"].get(k, 0); hits.append(k)
                 if w == 3: core += 1
-    noise = [n for n in NOISE if n in hay and not (n == "customer" and "agent" in hay)]
+    noise = [n for n in NOISE if has(n, hay) and not (n == "customer" and has("agent", hay))]
     s -= (1 if core else 3) * len(noise)        # v3.2.3: on-topic items lose less to noise words
     if not AI_TERMS.search(hay):                # not about AI: never above the low tier
         return min(s, MIN_SCORE_PRIMARY - 1), hits, core, noise
@@ -445,6 +462,12 @@ def split_title(txt):
             return txt[:m.start()].strip(), txt[m.start():].strip()
     return txt, ""
 
+def old_story(item, now):
+    """The AI Incident Database feed dates items by when they were added, so it
+    resurfaces old stories. Skip an item whose text names only years two or more back."""
+    years = {int(y) for y in re.findall(r"\b(19[89]\d|20[0-3]\d)\b", item["title"] + " " + item.get("summary", ""))}
+    return bool(years) and max(years) <= now.year - 2
+
 def item_id(item):
     return hashlib.sha1((item.get("link") or item["title"]).encode()).hexdigest()[:5]
 
@@ -459,8 +482,8 @@ ORG_ALIASES = {"gemini": "google", "deepmind": "google", "claude": "anthropic",
 
 def orgs_in(text):
     t = (text or "").lower()
-    found = {o for o in ORGS if o in t}
-    found |= {org for alias, org in ORG_ALIASES.items() if alias in t}
+    found = {o for o in ORGS if has(o, t)}
+    found |= {org for alias, org in ORG_ALIASES.items() if has(alias, t)}
     if "google" in found: found.discard("deepmind")      # one maker, one name
     return found
 
@@ -810,6 +833,7 @@ def main():
         keys.add(key)
         if key in seen: continue
         if it["date"] and it["date"] < cutoff: continue
+        if it["source"] == "AI Incident Database" and old_story(it, now): continue
         it["score"], it["hits"], core, it["noise"] = score(it)
         if it["kind"] == "news" and core < NEWS_MIN_CORE:
             it["score"] = min(it["score"], MIN_SCORE - 1)
@@ -830,6 +854,10 @@ def main():
         return i["score"] >= (MIN_SCORE_PRIMARY if i.get("skind") in PRIMARY else MIN_SCORE)
     relevant = sorted([i for i in stories if keep(i)], key=lambda i: -i["score"])
     low = sorted([i for i in stories if not keep(i)], key=lambda i: -i["score"])
+    # v3.2.4: a lab's own publications are listed in full whatever their score,
+    # never cut off with the low-score list (on 23 Nov an OpenAI chief scientist's essay scored 0)
+    labprim = [i for i in low if i.get("skind") == "lab"]
+    low = [i for i in low if i.get("skind") != "lab"]
     relevant, dropped = local_triage(relevant)
 
     # set aside what is already cited, and follow-ups of stories already reviewed
@@ -845,7 +873,7 @@ def main():
             it["note_fu"] = f"follow-up of a story already reviewed (\"{m['title'][:70]}\"), with new figures or developments"
         candidates.append(it)
     top, also = candidates[:TOP_N], candidates[TOP_N:]
-    for it in low + also: it["id"] = item_id(it)
+    for it in low + also + labprim: it["id"] = item_id(it)
     log(f"== Filtering: {len(items)} found, {len(fresh)} new, {len(stories)} stories, "
         f"{len(relevant)} relevant: {len(top)} read-first, {len(also)} also relevant, "
         f"{len(followups)} follow-ups, {len(cited)} already cited ==", always=True)
@@ -1000,6 +1028,9 @@ def main():
     if dropped:
         L += ["## Dropped by local model (headlines only)", ""]
         L += [f"- {it['title']} ({it['source']}) {it['link']}" for it in dropped] + [""]
+    L += [f"## Labs' own publications, all of them, whatever the score ({len(labprim)})", ""]
+    L += [line(it) for it in labprim] or ["- none new"]
+    L += [""]
     L += [f"## Low-score items (headlines only, top {MAX_LOW_LIST})", ""]
     L += [line(it) + (f" · noise: {', '.join(it['noise'])}" if it.get("noise") else "")
           for it in low[:MAX_LOW_LIST]]
