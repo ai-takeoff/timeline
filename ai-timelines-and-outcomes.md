@@ -29,7 +29,7 @@ These are my views, not a summary of the conversation that produced them, and no
 
 **And a counterweight, since the section above only cites forecasts that ran late.** Andrew McAfee (*The Second Machine Age*) has publicly disowned his earlier expectations about **job and wage pressure** from AI, pointing to low rich-world unemployment. He has *not* retracted that AI will replace much white-collar knowledge work; the error was about labour-market aggregates, not capability — the sharper counterweight here. Expert forecasts here have erred confidently in both directions, and collecting only the late ones is selecting.
 
-**On that datum specifically:** it is calibration evidence about **mathematics only**, a domain where checking is cheap, and there the survey was wrong by decades. Whether that carries over to research, where checking means expensive training runs, is what the research discount turns on (`FAQ.md`).
+**On that datum specifically:** it is calibration evidence mainly about **mathematics** and similar verifiable search, where checking is cheap, and there the survey was wrong by decades. Whether that carries over to research, where checking means expensive training runs, is what the research discount turns on (`FAQ.md`).
 
 **On range width.** In August 2026 three AI Futures Project forecasters sharing one model gave automated-coder medians from Nov 2027 to Jan 2030; by November their joint view put a superhuman AI researcher "likely" in 2027. These ranges likely understate the real uncertainty.
 
