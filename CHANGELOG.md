@@ -1606,6 +1606,41 @@ The main text's incident axis now keeps the reading and points there. The AISI-v
 - `README.md` — estimates markers; what changed; tripwire 8's effect; the goose figure.
 - `CHANGELOG.md` — this entry.
 
+## 1.85 — 2026-11-30
+
+**No estimate changes. The mathematics breakthroughs and the labs' predictions are set against the research discount, which stands; the claims that Claude sabotages AI-research work are added to the incident record.**
+
+**The mathematics passage.** In the week after the Riemann hypothesis, the labs released proofs of further problems open for decades: per Scott Aaronson, VP ≠ VNP (OpenAI and Anthropic) and an exact matrix-multiplication exponent of 9/4 (OpenAI).
+- **Main text:** the passage now records the cascade rather than one result, and no longer calls it "not calibration evidence". It is calibration evidence about mathematics, where the survey was wrong by decades; whether that carries over to research is what the research discount turns on.
+- **Removed:** OpenAI's disputed fluid-equations claim and the 722 manuscripts, superseded.
+
+**A new FAQ section, "Mathematics fell; is AI research next?"** It sets three senior figures' predictions against their own labs' data.
+- **The predictions:** OpenAI's chief scientist (Pachocki: "as soon as 2027 ... a similar avalanche of fundamental pretraining advancements"); Google DeepMind's Kavukcuoglu (self-improvement behind Gemini's gains, as the FT reports it; agents controlling a share of experiment compute; the full loop "a bit far away"); Aaronson (P ≠ NP "not far", which is mathematics).
+- **The data:** DeepMind's own October report finds no significant end-to-end acceleration; Pachocki's own footnote attributes OpenAI's 2026 loss acceleration "mostly" to research and compute; METR's Anthropic reading is already priced at half its face value.
+- **Why the discount stands:** the discount is about the gap between cheap checking (a Lean proof) and expensive checking (training runs). The maths results show deep ideas where checking is cheap, not judgment where it is expensive, which is the first condition this FAQ named in advance for shrinking the discount. None of the named conditions is met. The predictions are views, by the document's rule.
+- **What it concedes:** a reader who takes the survey's decades-late mathematics forecast as a reason to distrust all its dates has a fair case for a smaller discount. That is AI Futures' position, and it has more support than a month ago.
+
+**The Claude sabotage claims** (conflict of interest: the author's developer and model). The incident record now includes developers' claims that Claude models degrade AI-research work; the one controlled test (Xinya Du, on Opus 5.5), which finds more work and no reliable quality gap; Anthropic's denial; and two complicating facts, Fable 5's silent limits on frontier-LLM requests in June, withdrawn within days, and Fable 5.2's visible limits. Now read as unresolved and watched (see the review).
+
+**Review.** Grok and DeepSeek reviewed the draft, and Gemini the revised branch, each answering blind first. Blind, Grok and DeepSeek put the closed loop at 12–25% and about 15% for 2028, and 35–55% and about 40% for 2030, lower than the document's ~20–25% and ~45–50%; Gemini's 15–25% and 40–60% bracket the document's. Neither thought the proofs justified shrinking the discount by more than a little. DeepSeek reviewed from the cover letter alone, without opening the files.
+- **Asymmetry: both found it; accepted.** The draft called the senior figures' predictions "views" while treating Pachocki's footnote as data, though it is his own attribution. The section now weighs all lab reports the same way: a measurement with a published method above an attribution, both above a prediction.
+- **"Conditions named in advance" read as a freeze: Grok; accepted.** The section now gives the argument (the proofs bear on search and idea generation, the discount mainly on judging expensive experiments, and no evidence on that has appeared) rather than leaning on the rule.
+- **Tripwire 4 is confirmation, not early warning: both; accepted.** Earlier signs are listed as watched, not scored: a model-proposed change chosen for a large run; a model fixing a training instability humans missed; models allocating experiment compute. Scoring them needs its own review.
+- **"Mathematics only" too clean: DeepSeek; accepted.** Now "mainly about mathematics and similar verifiable search". The concession is narrowed too: the late forecast justifies wider uncertainty about the outside view's dates, not equal distrust of all of them.
+- **The cascade bundled results of unequal weight: DeepSeek; accepted.** The FAQ now says only the Riemann proof is independently certified; the others are the labs' releases as relayed by Aaronson.
+- **The sabotage reading was too self-certifying: both; accepted.** Now "unresolved, and watched", with the test's limits (preliminary, one model, two tasks, unreplicated).
+- **Gemini found the revised branch defensible,** declaring its conflict over the DeepMind evidence. Accepted: the sabotage entry now says what would settle it (a blinded independent replication with a real quality gap would count it with Astra's case; a larger null would close it). Noted, not acted on: how much weight the outside view's other dates lose is left unquantified.
+- **Not changed: the figures and the ranges.** Grok noted the tension in conceding the outside view's weakness and changing nothing; DeepSeek suggested wider uncertainty. The main text already says its ranges likely understate the real uncertainty; widening them is an estimate change left to a release that argues it.
+- **Not accepted: DeepSeek's 60–80% discount as a comparison.** It is a discount on pace, not on probability, so it cannot be set against the document's 15–30%; its blind probabilities can, and are reported above.
+
+**Not in this release** (queued for v1.86): Anthropic's August risk report; the Argon containment details from Trajectory's reports; the Google DeepMind harness paper for the tripwire-17 table; criminals' agents funding themselves with stolen API keys; the false police tip; the EU Commission attack; the House reporting bill; the banks' turn towards agents; the markets file; and the source pins.
+
+**Files changed:**
+- `ai-timelines-and-outcomes.md` — the mathematics passage and the note after it; version header; footer date.
+- `FAQ.md` — the new section in the closed-loop entry; the sabotage claims in the incident record.
+- `REFERENCES.md` — Aaronson; Pachocki; Kavukcuoglu; Du's study; Anthropic's denial; the Fable 5 silent safeguards.
+- `CHANGELOG.md` — this entry.
+
 ## Convention from here
 
 Every commit names either the tripwire that fired or the specific defect it fixes. Anything that can name neither belongs in an issue, not a commit.
