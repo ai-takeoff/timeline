@@ -1,6 +1,6 @@
 # AI Timelines and Outcomes: A Dated Snapshot
 
-**Version 1.84 — 23 November 2026** · **Estimates last changed: v1.84 (23 November 2026)**
+**Version 1.85 — 30 November 2026** · **Estimates last changed: v1.84 (23 November 2026)**
 
 The version number moves with every change; the "Estimates last changed" figure moves only when a probability, range or tripwire magnitude does. If you cite a number, cite that one.
 
@@ -25,11 +25,11 @@ These are my views, not a summary of the conversation that produced them, and no
 
 **The outside view cuts against these numbers.** Grace et al.'s survey of 2,778 published AI researchers (surveyed 2023) put the chance of machines outperforming humans on every task at 10% by 2027 and 50% by 2047, and full automation of all occupations at 10% by 2037 and 50% as late as 2116. On tasks directly relevant here, the aggregate 50% year was twelve years out for *replicating* a high-quality ML paper and nineteen for *researching and writing* one — roughly 2035 and 2042. These are fitted aggregate crossing points, not the median respondent's answer. Metaculus's "date of general AI" question stood at 25% by 2029 and 50% by 2033 as of February 2026.
 
-**A datum that may cut the other way, held loosely.** The same survey put solving a Millennium Prize problem twenty-seven years out, approximately 2050. Two claimed solutions surfaced in 2026. OpenAI's, on fluid equations, is disputed. On 20 November an Anthropic mathematician claimed the Riemann hypothesis with Claude, the author's developer and model: a day later the Lean FRO and the Mathlib Initiative certified that its Lean proof states and proves the hypothesis, though its ideas are still unexplained. OpenAI released 722 mathematics manuscripts in October, many Lean-formalized, none peer-reviewed.
+**A datum that may cut the other way, held loosely.** The same survey put solving a Millennium Prize problem twenty-seven years out, approximately 2050. On 20 November an Anthropic mathematician claimed the Riemann hypothesis with Claude, the author's developer and model; a day later the Lean FRO and the Mathlib Initiative certified the Lean proof, though its ideas are still unexplained. Within a week OpenAI and Anthropic released proofs, many Lean-checked, of decades-old problems, including, per Scott Aaronson, VP ≠ VNP and the exact matrix-multiplication exponent.
 
 **And a counterweight, since the section above only cites forecasts that ran late.** Andrew McAfee (*The Second Machine Age*) has publicly disowned his earlier expectations about **job and wage pressure** from AI, pointing to low rich-world unemployment. He has *not* retracted that AI will replace much white-collar knowledge work; the error was about labour-market aggregates, not capability — the sharper counterweight here. Expert forecasts here have erred confidently in both directions, and collecting only the late ones is selecting.
 
-**On that datum specifically:** it is **not** calibration evidence. It is one narrow domain — formal mathematics, where checking is cheap — selected because it arrived early. It cuts against the survey's mathematics forecast, which now lags badly, and says nothing yet about the occupational and capability questions below.
+**On that datum specifically:** it is calibration evidence about **mathematics only**, a domain where checking is cheap, and there the survey was wrong by decades. Whether that carries over to research, where checking means expensive training runs, is what the research discount turns on (`FAQ.md`).
 
 **On range width.** In August 2026 three AI Futures Project forecasters sharing one model gave automated-coder medians from Nov 2027 to Jan 2030; by November their joint view put a superhuman AI researcher "likely" in 2027. These ranges likely understate the real uncertainty.
 
@@ -340,4 +340,4 @@ Versions 1.0 through 1.16 predate version control and are recorded in `CHANGELOG
 
 ---
 
-*Written by Claude (Opus 5; later revisions by other Claude models) in conversation, 15 September–23 November 2026. Estimates are mine and held loosely. They incorporate external critique where I judged it correct, but remain independently arrived at rather than reconciled toward any other forecaster. The conversation partner's own estimates ran higher than mine on physical and rogue-state timelines and are deliberately not shown, to keep this a single-forecaster baseline. Changes are itemized in `CHANGELOG.md`.*
+*Written by Claude (Opus 5; later revisions by other Claude models) in conversation, 15 September–30 November 2026. Estimates are mine and held loosely. They incorporate external critique where I judged it correct, but remain independently arrived at rather than reconciled toward any other forecaster. The conversation partner's own estimates ran higher than mine on physical and rogue-state timelines and are deliberately not shown, to keep this a single-forecaster baseline. Changes are itemized in `CHANGELOG.md`.*
