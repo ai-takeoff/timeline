@@ -29,6 +29,8 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v4.0.1: the local model stops after 3 hours, or after 3 failures in a row,
+so a slow or hung Ollama cannot delay the digest.
 Changes in v4.0: a local model (Ollama, qwen2.5:14b on the scout machine) rates every
 new story in shadow mode. It changes no score and drops nothing; low-score items it rates
 2 or 3 are listed in their own section, and all ratings go to local-model.jsonl for
@@ -71,7 +73,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v4.0"
+VERSION = "v4.0.1"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -270,6 +272,8 @@ LOCAL_URL = "http://localhost:11434"
 LOCAL_MODEL = "qwen2.5:14b"
 LOCAL_MAX = 700                 # items per run; about 8 s each on a Tesla M40
 LOCAL_FLAG = 2                  # ratings of 2 or 3 are flagged
+LOCAL_BUDGET = 3 * 3600         # stop rating after 3 hours, so the digest is ready long before the 07:43 review
+LOCAL_MAX_ERRORS = 3            # stop after 3 failures in a row (Ollama down or hung)
 LOCAL_PROMPT = """You screen news for a public forecast about advanced AI. Relevant topics:
 AI systems improving or automating AI research; frontier AI capability measurements; AI
 incidents (agents acting without authorization, deception, sabotage, escaping limits,
@@ -295,19 +299,26 @@ def local_rate(item):
                        "format": "json", "options": {"temperature": 0, "num_predict": 40}}).encode()
     req = urllib.request.Request(LOCAL_URL + "/api/generate", data=body,
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=120) as r:
+    with urllib.request.urlopen(req, timeout=60) as r:
         out = json.loads(json.loads(r.read().decode("utf-8", "replace"))["response"])
     rating = int(out.get("rating", -1))
     return (rating if 0 <= rating <= 3 else None), str(out.get("reason", ""))[:100]
 
 def local_score(stories):
-    """Rate up to LOCAL_MAX stories; returns the number rated."""
-    n = 0
+    """Rate up to LOCAL_MAX stories within LOCAL_BUDGET seconds; returns the number rated.
+    Stops early after LOCAL_MAX_ERRORS failures in a row. Unrated items are left as they are."""
+    n, errors, t0 = 0, 0, time.time()
     for it in stories[:LOCAL_MAX]:
+        if time.time() - t0 > LOCAL_BUDGET:
+            log(f"  local model: time budget reached after {n} items", always=True); break
         try:
-            it["lm"], it["lm_reason"] = local_rate(it); n += 1
+            it["lm"], it["lm_reason"] = local_rate(it); n += 1; errors = 0
         except Exception as e:
             it["lm"], it["lm_reason"] = None, f"error: {type(e).__name__}"
+            errors += 1
+            if errors >= LOCAL_MAX_ERRORS:
+                log(f"  local model: {errors} failures in a row, stopping after {n} items", always=True); break
+    log(f"  local model: {n} rated in {(time.time()-t0)/60:.0f} min", always=True)
     return n
 
 def local_label(item, text):
