@@ -33,7 +33,8 @@ Changes in v4.1: the local model's scale is stricter; item IDs are fixed before 
 resolved, so the local-model log matches the digest; texts are saved for up to 15 low-score
 lab, evaluator and regulator items, for the unattended review; new keywords (pacing,
 perplexity, monitorability); --local-model picks the model; --bench RUN re-rates a past
-run and scores it against Claude's feedback file.
+run and scores it against Claude's feedback file. Thinking models (Qwen 3/4,
+gpt-oss) are asked not to think, since a rating needs no reasoning trace.
 Changes in v4.0.1: the local model stops after 3 hours, or after 3 failures in a row,
 so a slow or hung Ollama cannot delay the digest.
 Changes in v4.0: a local model (Ollama, qwen2.5:14b on the scout machine) rates every
@@ -280,6 +281,7 @@ LOCAL_URL = "http://localhost:11434"
 LOCAL_MODEL = "qwen2.5:14b"
 LOCAL_MAX = 700                 # items per run; about 8 s each on a Tesla M40
 LOCAL_FLAG = 2                  # ratings of 2 or 3 are flagged
+THINKING_FAMILIES = ("qwen3", "qwen4", "gpt-oss", "deepseek-r1")  # models that think unless told not to
 LOCAL_BUDGET = 3 * 3600         # stop rating after 3 hours, so the digest is ready long before the 07:43 review
 LOCAL_MAX_ERRORS = 3            # stop after 3 failures in a row (Ollama down or hung)
 LOCAL_PROMPT = """You screen news for a public forecast about advanced AI. Relevant topics:
@@ -309,8 +311,11 @@ def local_available():
 
 def local_rate(item):
     text = f"{item['title']} ({item.get('publisher') or item['source']}). {item.get('summary','')[:400]}"
-    body = json.dumps({"model": LOCAL_MODEL, "prompt": LOCAL_PROMPT + text, "stream": False,
-                       "format": "json", "options": {"temperature": 0, "num_predict": 40}}).encode()
+    req_body = {"model": LOCAL_MODEL, "prompt": LOCAL_PROMPT + text, "stream": False,
+                "format": "json", "options": {"temperature": 0, "num_predict": 40}}
+    if any(f in LOCAL_MODEL for f in THINKING_FAMILIES):
+        req_body["think"] = False      # a rating needs no reasoning trace; thinking would cost minutes per item
+    body = json.dumps(req_body).encode()
     req = urllib.request.Request(LOCAL_URL + "/api/generate", data=body,
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as r:
