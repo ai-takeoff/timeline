@@ -29,6 +29,9 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v4.2: the local model is qwen4:35b-a3b. On the 7 Dec digest (bench, titles only)
+it caught the same 75% of useful items as qwen2.5:14b at ratings 2 and 3, with 87 flags
+instead of 153 (34% of flags useful, against 20%), at 3.0 s an item on the Tesla M40.
 Changes in v4.1: the local model's scale is stricter; item IDs are fixed before links are
 resolved, so the local-model log matches the digest; texts are saved for up to 15 low-score
 lab, evaluator and regulator items, for the unattended review; new keywords (pacing,
@@ -79,7 +82,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v4.1"
+VERSION = "v4.2"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -278,7 +281,7 @@ def local_triage(items):
 # (local-model.jsonl) for comparison with the items Claude marks useful, and low-score
 # items it rates highly are listed in their own digest section so keyword misses surface.
 LOCAL_URL = "http://localhost:11434"
-LOCAL_MODEL = "qwen2.5:14b"
+LOCAL_MODEL = "qwen4:35b-a3b"   # v4.2; was qwen2.5:14b (bench 12 Dec 2026)
 LOCAL_MAX = 700                 # items per run; about 8 s each on a Tesla M40
 LOCAL_FLAG = 2                  # ratings of 2 or 3 are flagged
 THINKING_FAMILIES = ("qwen3", "qwen4", "gpt-oss", "deepseek-r1")  # models that think unless told not to
