@@ -29,6 +29,9 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v4.3: --think lets a thinking model reason before rating (off by default; the
+weekly run is unchanged). With --bench it tests whether thinking catches more useful items,
+and the bench now saves its ratings to scout-out/bench-RUN-MODEL[-think].json.
 Changes in v4.2: the local model is qwen4:35b-a3b. On the 7 Dec digest (bench, titles only)
 it caught the same 75% of useful items as qwen2.5:14b at ratings 2 and 3, with 87 flags
 instead of 153 (34% of flags useful, against 20%), at 3.0 s an item on the Tesla M40.
@@ -82,7 +85,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v4.2"
+VERSION = "v4.3"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -284,6 +287,7 @@ LOCAL_URL = "http://localhost:11434"
 LOCAL_MODEL = "qwen4:35b-a3b"   # v4.2; was qwen2.5:14b (bench 12 Dec 2026)
 LOCAL_MAX = 700                 # items per run; about 8 s each on a Tesla M40
 LOCAL_FLAG = 2                  # ratings of 2 or 3 are flagged
+LOCAL_THINK = False             # v4.3: --think lets thinking models reason first (slower)
 THINKING_FAMILIES = ("qwen3", "qwen4", "gpt-oss", "deepseek-r1")  # models that think unless told not to
 LOCAL_BUDGET = 3 * 3600         # stop rating after 3 hours, so the digest is ready long before the 07:43 review
 LOCAL_MAX_ERRORS = 3            # stop after 3 failures in a row (Ollama down or hung)
@@ -316,12 +320,15 @@ def local_rate(item):
     text = f"{item['title']} ({item.get('publisher') or item['source']}). {item.get('summary','')[:400]}"
     req_body = {"model": LOCAL_MODEL, "prompt": LOCAL_PROMPT + text, "stream": False,
                 "format": "json", "options": {"temperature": 0, "num_predict": 40}}
-    if any(f in LOCAL_MODEL for f in THINKING_FAMILIES):
-        req_body["think"] = False      # a rating needs no reasoning trace; thinking would cost minutes per item
+    thinking = any(f in LOCAL_MODEL for f in THINKING_FAMILIES)
+    if thinking:
+        req_body["think"] = LOCAL_THINK   # off by default: thinking costs 10-60 s an item
+        if LOCAL_THINK:
+            req_body["options"]["num_predict"] = 4096   # room for the reasoning trace plus the answer
     body = json.dumps(req_body).encode()
     req = urllib.request.Request(LOCAL_URL + "/api/generate", data=body,
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as r:
+    with urllib.request.urlopen(req, timeout=300 if thinking and LOCAL_THINK else 60) as r:
         out = json.loads(json.loads(r.read().decode("utf-8", "replace"))["response"])
     rating = int(out.get("rating", -1))
     return (rating if 0 <= rating <= 3 else None), str(out.get("reason", ""))[:100]
@@ -781,7 +788,9 @@ def bench(run_name, base, inbox):
         name = next(n for n in z.namelist() if n.endswith("local-model.jsonl"))
         rows = [json.loads(l) for l in z.read(name).decode().splitlines() if l.strip()]
     useful = set((Path(inbox) / "feedback" / f"{run_name}.txt").read_text().split())
-    print(f"Bench {run_name}: {len(rows)} stories, {len(useful)} marked useful by Claude, model {LOCAL_MODEL}")
+    mode = "thinking" if LOCAL_THINK and any(f in LOCAL_MODEL for f in THINKING_FAMILIES) else "no thinking"
+    print(f"Bench {run_name}: {len(rows)} stories, {len(useful)} marked useful by Claude, "
+          f"model {LOCAL_MODEL}, {mode}")
     t0 = time.time(); got = {}
     for k, r in enumerate(rows, 1):
         try:
@@ -799,9 +808,14 @@ def bench(run_name, base, inbox):
     print(f"  {len(rated)} rated in {(time.time()-t0)/60:.0f} min, {(time.time()-t0)/max(1,len(rated)):.1f} s each")
     missed = [r["title"][:80] for r in rows if r["id"] in u and got[r["id"]] < 2]
     if missed: print("  useful but rated 0-1:", *missed, sep="\n    ")
+    tag = LOCAL_MODEL.replace(":", "-").replace("/", "-") + ("-think" if mode == "thinking" else "")
+    saved = base / f"bench-{run_name}-{tag}.json"
+    saved.write_text(json.dumps({"run": run_name, "model": LOCAL_MODEL, "mode": mode,
+                                 "useful": sorted(useful), "ratings": got}, indent=0))
+    print(f"  ratings saved to {saved}")
 
 def main():
-    global QUIET, LOCAL_MODEL
+    global QUIET, LOCAL_MODEL, LOCAL_THINK
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=8)
     ap.add_argument("--since", help="backfill from this date, YYYY-MM-DD (overrides --days)")
@@ -811,6 +825,8 @@ def main():
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--no-local", action="store_true", help="skip the local model (v4 shadow mode)")
     ap.add_argument("--local-model", help=f"Ollama model to use (default {LOCAL_MODEL})")
+    ap.add_argument("--think", action="store_true",
+                    help="let a thinking model (Qwen 3/4, gpt-oss) reason before rating; much slower")
     ap.add_argument("--bench", metavar="RUN",
                     help="re-rate a past run's stories with the local model and score the ratings "
                          "against Claude's feedback file for that run, e.g. --bench 2026-12-07")
@@ -821,6 +837,7 @@ def main():
     a = ap.parse_args()
     QUIET = a.quiet
     if a.local_model: LOCAL_MODEL = a.local_model
+    LOCAL_THINK = a.think
     if a.bench:
         bench(a.bench, Path(a.out), a.inbox); return
 
