@@ -29,6 +29,12 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v4.4: a shadow test of reading the article. After the digest's own texts are
+saved, the local model rates each story a second time with the opening of the article
+(BODY_CHARS characters). Both ratings and the article link go to local-model.jsonl, so the
+weekly review can score headline-only against body ratings. Direct links are fetched first;
+Google News links are resolved one at a time, and resolving stops after 3 failures in a row.
+Stories flagged only with the body are listed in the digest. --no-body skips the pass.
 Changes in v4.3: --think lets a thinking model reason before rating (off by default; the
 weekly run is unchanged). With --bench it tests whether thinking catches more useful items,
 and the bench now saves its ratings to scout-out/bench-RUN-MODEL[-think].json.
@@ -85,7 +91,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v4.3"
+VERSION = "v4.4"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -287,6 +293,9 @@ LOCAL_URL = "http://localhost:11434"
 LOCAL_MODEL = "qwen4:35b-a3b"   # v4.2; was qwen2.5:14b (bench 12 Dec 2026)
 LOCAL_MAX = 700                 # items per run; about 8 s each on a Tesla M40
 LOCAL_FLAG = 2                  # ratings of 2 or 3 are flagged
+BODY_CHARS = 1500              # v4.4: characters of article text given to the body rating
+BODY_BUDGET = 2 * 3600          # v4.4: stop the body pass after 2 hours
+BODY_MAX_GNEWS_FAIL = 3         # v4.4: stop resolving Google News links after 3 failures in a row
 LOCAL_THINK = False             # v4.3: --think lets thinking models reason first (slower)
 THINKING_FAMILIES = ("qwen3", "qwen4", "gpt-oss", "deepseek-r1")  # models that think unless told not to
 LOCAL_BUDGET = 3 * 3600         # stop rating after 3 hours, so the digest is ready long before the 07:43 review
@@ -316,8 +325,11 @@ def local_available():
     except Exception:
         return False
 
-def local_rate(item):
-    text = f"{item['title']} ({item.get('publisher') or item['source']}). {item.get('summary','')[:400]}"
+def local_rate(item, body=None):
+    if body:     # v4.4: the opening of the article in place of the feed summary
+        text = f"{item['title']} ({item.get('publisher') or item['source']}). Article opening: {body[:BODY_CHARS]}"
+    else:
+        text = f"{item['title']} ({item.get('publisher') or item['source']}). {item.get('summary','')[:400]}"
     req_body = {"model": LOCAL_MODEL, "prompt": LOCAL_PROMPT + text, "stream": False,
                 "format": "json", "options": {"temperature": 0, "num_predict": 40}}
     thinking = any(f in LOCAL_MODEL for f in THINKING_FAMILIES)
@@ -778,6 +790,52 @@ def watch_page(name, url, base):
     f.write_text(text)
     return f"CHANGED ({len(diff)} lines differ)", diff[:40]
 
+def body_score(stories, run):
+    """v4.4, shadow: rate each story again with the opening of the article. Reuses texts the
+    digest already saved; fetches direct links first, then resolves Google News links one at a
+    time, stopping that after BODY_MAX_GNEWS_FAIL failures in a row. Returns (fetched, rated)."""
+    todo = [it for it in stories if it.get("lm") is not None and it.get("kind") != "arxiv"]
+    todo.sort(key=lambda it: "news.google." in (it.get("link") or ""))   # direct links first
+    t0, fetched, rated, gfail, gstop, errors = time.time(), 0, 0, 0, False, 0
+    for it in todo:
+        if time.time() - t0 > BODY_BUDGET:
+            log(f"  body pass: time budget reached after {rated} items", always=True); break
+        it["lm_body"], it["body_reason"] = None, ""
+        body = ""
+        try:
+            if it.get("file"):
+                body = (run / it["file"]).read_text().split("\n\n", 1)[-1]
+            else:
+                url = it.get("link") or ""
+                if "news.google." in url:
+                    if gstop:
+                        it["body_reason"] = "not fetched (Google News resolving stopped)"; continue
+                    real = gnews_resolve(url); time.sleep(1)
+                    if not real:
+                        gfail += 1; it["body_reason"] = "publisher link not resolved"
+                        if gfail >= BODY_MAX_GNEWS_FAIL:
+                            gstop = True
+                            log(f"  body pass: {gfail} Google News failures in a row; resolving stopped", always=True)
+                        continue
+                    gfail = 0; it["link"] = url = real
+                if not url:
+                    continue
+                body = page_text(url); time.sleep(1)
+        except Exception as e:
+            it["body_reason"] = f"not fetched ({type(e).__name__})"; continue
+        if not body:
+            it["body_reason"] = it["body_reason"] or "no readable text (paywall or script-only)"; continue
+        fetched += 1; it["body_chars"] = min(len(body), BODY_CHARS)
+        try:
+            it["lm_body"], it["body_reason"] = local_rate(it, body); rated += 1; errors = 0
+        except Exception as e:
+            it["body_reason"] = f"error: {type(e).__name__}"; errors += 1
+            if errors >= LOCAL_MAX_ERRORS:
+                log(f"  body pass: {errors} rating failures in a row, stopping", always=True); break
+    log(f"  body pass: {fetched} articles read, {rated} rated, of {len(todo)}, "
+        f"in {(time.time()-t0)/60:.0f} min", always=True)
+    return fetched, rated
+
 # ----------------------------------------------------------------------------
 def bench(run_name, base, inbox):
     """v4.1: re-rate a past run's stories (title and source only) and compare with Claude's
@@ -825,6 +883,8 @@ def main():
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--no-local", action="store_true", help="skip the local model (v4 shadow mode)")
     ap.add_argument("--local-model", help=f"Ollama model to use (default {LOCAL_MODEL})")
+    ap.add_argument("--no-body", action="store_true",
+                    help="skip the v4.4 body pass (the local model reading article openings)")
     ap.add_argument("--think", action="store_true",
                     help="let a thinking model (Qwen 3/4, gpt-oss) reason before rating; much slower")
     ap.add_argument("--bench", metavar="RUN",
@@ -1059,6 +1119,12 @@ def main():
         except Exception as e:
             it["note"] = f"text not fetched ({type(e).__name__})"
 
+    # --- v4.4: shadow test, the local model reads the opening of each article
+    body_fetched = body_rated = 0
+    if lm_rated and not a.no_body:
+        log("== Local model, body pass (shadow) ==", always=True)
+        body_fetched, body_rated = body_score(stories, run)
+
     # --- videos: transcripts scored on content
     vfresh, vkeys = [], set()
     for v in videos:
@@ -1188,6 +1254,14 @@ def main():
               f"{lm_rated} stories rated in all; check these, they are what keywords missed)", ""]
         L += [line(it) + f" · local {it['lm']}: {it['lm_reason']}" for it in flagged] or ["- none"]
         L += [""]
+    if body_rated:
+        bflag = sorted([i for i in low + labprim if (i.get("lm_body") or 0) >= LOCAL_FLAG
+                        and (i.get("lm") or 0) < LOCAL_FLAG], key=lambda i: (-i["lm_body"], -i["score"]))
+        L += [f"## Flagged by the local model only after reading the article (shadow, v4.4; "
+              f"{len(bflag)} flagged; {body_rated} stories rated with the article opening)", ""]
+        L += [line(it) + f" · local {it['lm']} → {it['lm_body']} with article: {it['body_reason']}"
+              for it in bflag] or ["- none"]
+        L += [""]
     L += [f"## Labs' own publications, all of them, whatever the score ({len(labprim)})", ""]
     L += [line(it) for it in labprim] or ["- none new"]
     L += [""]
@@ -1231,6 +1305,8 @@ def main():
                             "lab" if it in labprim else "low" if it in low else "other")
                     f.write(json.dumps(dict(id=it["id"], title=it["title"][:150], source=it["source"],
                                             kw=it["score"], lm=it["lm"], reason=it["lm_reason"],
+                                            lm_body=it.get("lm_body"), body_reason=it.get("body_reason", ""),
+                                            body_chars=it.get("body_chars", 0), link=it.get("link", ""),
                                             section=sect, run=run.name)) + "\n")
 
     zpath = base / f"{run.name}.zip"
