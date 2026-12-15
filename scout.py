@@ -29,6 +29,13 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v4.5: the local model's flags (headline or article, rating 2+) now form one section
+read straight after "Read first", including items wrongly set aside as follow-ups or already
+cited. On 14 Dec, 14 of 42 useful items reached the review only through these flags. Still
+additive: nothing is dropped, and the low-score list is now shown in full. "Already cited"
+matches whole words, and titles under six words must match fully (a short title was wrongly
+set aside). The run log is saved in the zip. New keywords: risk report, shutoff, kill switch,
+insider threat, neuralese, builds AI, halt.
 Changes in v4.4: a shadow test of reading the article. After the digest's own texts are
 saved, the local model rates each story a second time with the opening of the article
 (BODY_CHARS characters). Both ratings and the article link go to local-model.jsonl, so the
@@ -91,7 +98,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v4.4"
+VERSION = "v4.5"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -220,7 +227,10 @@ KEYWORDS = {
         "lawsuit", "sues", "sued", "attorney general", "criminal investigation",
         "impersonat", "breach", "cyberattack", "incident report", "hack",
         # v3.2.3: threat-intelligence reports
-        "threat tracker", "gtig"],
+        "threat tracker", "gtig",
+        # v4.5: the 14 Dec stories scored 0-2
+        "risk report", "shutoff", "kill switch", "insider threat", "neuralese", "builds ai",
+        "ai that builds ai", "halt"],
     1: ["agi", "agent", "agentic", "autonomous", "frontier model", "benchmark",
         "evaluation", "compute", "regulat", "export control", "executive order",
         "anthropic", "openai", "deepmind", "xai", "deepseek", "ai act", "incident",
@@ -271,7 +281,7 @@ MIN_SCORE_PRIMARY = 3        # lab feeds and lab pages: one core keyword is enou
 NEWS_MIN_CORE = 1
 MAX_FULLTEXT = 15             # full texts for the top tier
 MAX_FULLTEXT_PRIMARY = 15     # v4.1: and for this many low-score lab, evaluator and regulator items
-MAX_LOW_LIST = 120
+MAX_LOW_LIST = 1000         # v4.5: the whole list (headlines are cheap to read; was 120)
 
 UA = ("Mozilla/5.0 (X11; Ubuntu; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
@@ -369,9 +379,12 @@ def local_label(item, text):
 # ----------------------------------------------------------------------------
 QUIET = False
 T0 = time.time()
+LOGLINES = []                   # v4.5: every log line, saved to the zip as run-log.txt
 def log(msg, always=False):
+    line = f"[{time.time()-T0:6.1f}s] {msg}"
+    LOGLINES.append(line)
     if always or not QUIET:
-        print(f"[{time.time()-T0:6.1f}s] {msg}", flush=True)
+        print(line, flush=True)
 
 MAX_BYTES = 5_000_000
 
@@ -614,7 +627,14 @@ def already_cited(item, ref_urls, ref_rows):
     tok = item.get("_tok") or title_tokens(item["title"])
     if len(tok) < 4:
         return False
-    return any(sum(1 for t in tok if t in row) / len(tok) >= 0.7 for row in ref_rows)
+    # v4.5: whole words, not substrings ("rises" matched "surprises"); short titles must match fully
+    need = 0.7 if len(tok) >= 6 else 1.0
+    key = id(ref_rows)
+    if _REF_WORDS.get("key") != key:
+        _REF_WORDS["key"] = key
+        _REF_WORDS["rows"] = [set(re.findall(r"[a-z0-9]+", row)) for row in ref_rows]
+    return any(sum(1 for t in tok if t in words) / len(tok) >= need for words in _REF_WORDS["rows"])
+_REF_WORDS = {}
 
 # --- memory of stories already reviewed ----------------------------------------
 def follow_up(item, memory, now):
@@ -1211,6 +1231,24 @@ def main():
         if it.get("label"): L.append(f"   Local model: {it['label']}  ")
         if it.get("note"): L.append(f"   Note: {it['note']}  ")
         L.append("")
+    # v4.5: the local model's flags, read straight after "Read first" (additive: nothing is dropped)
+    if lm_rated:
+        def lmax(i): return max(i.get("lm") or 0, i.get("lm_body") or 0)
+        pool = low + labprim + followups + cited
+        flagged = sorted([i for i in pool if lmax(i) >= LOCAL_FLAG],
+                         key=lambda i: (-lmax(i), -min(i.get("lm") or 0, i.get("lm_body") or 0), -i["score"]))
+        where = {id(i): n for n, grp in (("low score", low), ("lab", labprim),
+                                         ("set aside as follow-up", followups),
+                                         ("set aside as cited", cited)) for i in grp}
+        L += [f"## Flagged by the local model ({len(flagged)}; keywords scored these low or set them aside; "
+              f"{lm_rated} stories rated by headline, {body_rated} also by article)", ""]
+        for it in flagged:
+            b = it.get("lm_body")
+            rating = f"headline {it.get('lm')}" + (f", article {b}" if b is not None else "")
+            why = it.get("body_reason") if (b or 0) >= LOCAL_FLAG else it.get("lm_reason")
+            L.append(line(it) + f" · {where.get(id(it), '')} · local {rating}: {why}")
+        if not flagged: L.append("- none")
+        L += [""]
     if not a.no_video:
         L += ["## Videos kept (scored on transcript content)", ""]
         if not vkept:
@@ -1247,21 +1285,6 @@ def main():
     if dropped:
         L += ["## Dropped by local model (headlines only)", ""]
         L += [f"- {it['title']} ({it['source']}) {it['link']}" for it in dropped] + [""]
-    if lm_rated:
-        flagged = sorted([i for i in low + labprim if (i.get("lm") or 0) >= LOCAL_FLAG],
-                         key=lambda i: (-i["lm"], -i["score"]))
-        L += [f"## Flagged by the local model among low-score items (shadow mode; {len(flagged)} flagged; "
-              f"{lm_rated} stories rated in all; check these, they are what keywords missed)", ""]
-        L += [line(it) + f" · local {it['lm']}: {it['lm_reason']}" for it in flagged] or ["- none"]
-        L += [""]
-    if body_rated:
-        bflag = sorted([i for i in low + labprim if (i.get("lm_body") or 0) >= LOCAL_FLAG
-                        and (i.get("lm") or 0) < LOCAL_FLAG], key=lambda i: (-i["lm_body"], -i["score"]))
-        L += [f"## Flagged by the local model only after reading the article (shadow, v4.4; "
-              f"{len(bflag)} flagged; {body_rated} stories rated with the article opening)", ""]
-        L += [line(it) + f" · local {it['lm']} → {it['lm_body']} with article: {it['body_reason']}"
-              for it in bflag] or ["- none"]
-        L += [""]
     L += [f"## Labs' own publications, all of them, whatever the score ({len(labprim)})", ""]
     L += [line(it) for it in labprim] or ["- none new"]
     L += [""]
@@ -1310,6 +1333,7 @@ def main():
                                             section=sect, run=run.name)) + "\n")
 
     zpath = base / f"{run.name}.zip"
+    (run / "run-log.txt").write_text("\n".join(LOGLINES) + "\n")     # v4.5: for the unattended review
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(run.rglob("*")):
             if f.is_file():
