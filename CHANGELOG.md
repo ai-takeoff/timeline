@@ -1641,6 +1641,28 @@ The main text's incident axis now keeps the reading and points there. The AISI-v
 - `REFERENCES.md` — Aaronson; Pachocki; Kavukcuoglu; Du's study; Anthropic's denial; the Fable 5 silent safeguards.
 - `CHANGELOG.md` — this entry.
 
+## 1.87 — 2026-12-15
+
+**Estimate changes: the strategic-deception judgment 50–65% → 50–70%; hard takeoff back to ~4% / 13–18% / ~21%, because a separate judgment on weak controls (+1) now offsets tripwire 16's −1. The closed-loop figures and the combined ≈62% do not move.**
+
+v1.86 was merged before its reviews arrived, so its draft figures were public for about a day. This release applies the reviews; v1.86 stays as released.
+
+**What changed, after blind-first reviews of v1.86** (Grok, DeepSeek, Gemini):
+- **Hard takeoff: a judgment +1 for weak controls, netting tripwire 16 to zero.** All three said Anthropic's admission that its controls would not reliably catch a rogue internal deployment should count, and that leaving it unscored made the net update more reassuring than the evidence; DeepSeek and Gemini named the author's conflict of interest as the direction that bias would bend. Blind hard-takeoff answers for 2030: Grok 12%, Gemini 20%, both raised by the control gap. A tripwire reading labs' own doubts about their controls is queued for review, for future cases.
+- **Deception: 50–65% → 50–70%.** Grok's follow-up analysis showed the draft misdescribed Anthropic's ablation result as counter-evidence: suppressing evaluation awareness left audit results unchanged but raised realistic cheating (59% → 68%), which Anthropic calls a negative sign. Checked against the primary. Blind: Grok 68%, Gemini 85%.
+- **Tripwire 16 wording.** All three flagged that "timely" cannot be checked without a discovery date; the README no longer calls it timely. DeepSeek read the README's note that tripwire 16 was once written after its own event as applying to this firing; that note now says it refers to the first use, in v1.83.
+- **Kept: tripwire 4 not fired** (all three agreed). Grok noted its wording ("training or architectural") is narrower than what it is meant to catch; widening it is queued for v1.87, with its own review.
+- **Kept: closed-loop figures, against DeepSeek.** Blind answers straddle them: Grok 18/42/71%, Gemini 25/55/80%. DeepSeek, after reading, would raise 2028 to ~25–30% and 2030 to ~50–55%, calling holding the most likely self-serving choice. Held on the blind answers and the tripwire rule; recorded in `FAQ.md` as the most likely place for a correction.
+- **Process:** DeepSeek's part 1 arrived truncated, so it answered questions of its own; its blind numbers are not comparable. Gemini could not open the branch and reviewed main plus the cover letter.
+
+**Files changed:**
+- `ai-timelines-and-outcomes.md` — hard takeoff row; deception range; tripwire note; version header.
+- `FAQ.md` — the December section: ablation result corrected, covert-capability figures, tripwire 16 weaknesses, the control-gap judgment, both deception bounds, the review record on closed-loop figures.
+- `README.md` — estimates summary; tripwire 16 wording; the note on tripwire 16's first use.
+- `CHANGELOG.md` — this entry.
+
+**Not in this release** (queued for v1.88): widening tripwire 4; a tripwire reading labs' own doubts about their controls; the Argon containment details; the Google DeepMind harness paper; the markets file; the expert-table candidates; the efficiency and small-model trend sources; and the pins.
+
 ## 1.86 — 2026-12-14
 
 **Estimate changes: tripwire 16 fires (hard takeoff 2030 13–18% → 12–17%, 2035 ~21% → ~20%); the strategic-deception judgment rises from 45–65% to 50–65%. The closed-loop figures and the combined ≈62% do not move.**
