@@ -29,6 +29,10 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v4.7 (digest side): the local model's flagged section is split into "rated 3 (read these
+first)" and "rated 2", each sorted by keyword score. The text-saving step looks Google News links up
+at most once every BODY_GNEWS_GAP seconds and retries refusals (HTTP 429) once at the end, so the
+"Read first" texts are not lost to Google. Page requests send normal browser Accept headers.
 Changes in v4.6 (local model only): the rating prompt counts a cyberattack or breach said to
 be AI-assisted as on topic (bench on three labelled weeks: 79% of useful items caught by
 headline against 72%, for about 16 more flags a week). The body pass no longer stops for good
@@ -106,7 +110,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v4.6"
+VERSION = "v4.7"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -405,7 +409,9 @@ MAX_BYTES = 5_000_000
 def fetch(url, timeout=15, data=None, headers=None):
     log(f"  GET {url[:110]}" if data is None else f"  POST {url[:110]}")
     t = time.time()
-    h = {"User-Agent": UA, "Accept-Language": "en"}
+    h = {"User-Agent": UA,          # v4.7: normal browser headers; some publishers refuse requests without them
+         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+         "Accept-Language": "en-US,en;q=0.9"}
     h.update(headers or {})
     req = urllib.request.Request(url, data=data, headers=h)
     try:
@@ -1180,19 +1186,21 @@ def main():
     # and regulators, so the unattended review can read primaries it cannot fetch itself
     extra = [i for i in labprim + low if i.get("skind") in ("lab", "evaluator", "regulator")
              and "news.google." not in i["link"]][:MAX_FULLTEXT_PRIMARY]
-    for i, it in enumerate(top + extra, 1):
-        if i == len(top) + 1: n_txt = 0           # the extras have their own cap
-        it["file"] = None
-        if n_txt >= MAX_FULLTEXT or it["kind"] == "arxiv":
-            continue
+    # v4.7: Google News lookups at most one every BODY_GNEWS_GAP seconds (Google refuses faster ones),
+    # and refusals (HTTP 429) retried once at the end of the step
+    last_g, retry_g = None, []
+    def g_lookup(url):
+        nonlocal last_g
+        if last_g is not None:
+            wait = BODY_GNEWS_GAP - (time.time() - last_g)
+            if wait > 0: time.sleep(wait)
+        why = []
+        real = gnews_resolve(url, why)
+        last_g = time.time()
+        return real, (why[0] if why else "")
+    def save_text(i, it, url):
+        nonlocal n_txt
         try:
-            url = it["link"]
-            if it["kind"] == "news" and "news.google." in url:
-                real = gnews_resolve(url)
-                if not real:
-                    it["note"] = "publisher link not resolved"; continue
-                it["link"] = url = real
-                time.sleep(1)
             t = page_text(url)
             if t:
                 n_txt += 1
@@ -1206,6 +1214,32 @@ def main():
             time.sleep(1)
         except Exception as e:
             it["note"] = f"text not fetched ({type(e).__name__})"
+    for i, it in enumerate(top + extra, 1):
+        if i == len(top) + 1: n_txt = 0           # the extras have their own cap
+        it["file"] = None
+        if n_txt >= MAX_FULLTEXT or it["kind"] == "arxiv":
+            continue
+        url = it["link"]
+        if it["kind"] == "news" and "news.google." in url:
+            real, why = g_lookup(url)
+            if not real:
+                it["note"] = f"publisher link not resolved ({why})"
+                if "429" in why: retry_g.append((i, it))
+                continue
+            it["link"] = url = real
+        save_text(i, it, url)
+    for i, it in retry_g:                         # one more try for links Google refused
+        if n_txt >= MAX_FULLTEXT: break
+        real, why = g_lookup(it["link"])
+        if real:
+            it["link"] = real; it["note"] = ""
+            save_text(i, it, real)
+        else:
+            it["note"] = f"publisher link not resolved after retry ({why})"
+    log(f"  texts saved; {len(retry_g)} Google News lookups retried", always=True)
+    if last_g is not None and lm_rated and not a.no_body:   # leave the gap before the body pass's first lookup
+        wait = BODY_GNEWS_GAP - (time.time() - last_g)
+        if wait > 0: time.sleep(wait)
 
     # --- v4.4: shadow test, the local model reads the opening of each article
     body_fetched = body_rated = 0
@@ -1303,20 +1337,25 @@ def main():
     if lm_rated:
         def lmax(i): return max(i.get("lm") or 0, i.get("lm_body") or 0)
         pool = low + labprim + followups + cited
-        flagged = sorted([i for i in pool if lmax(i) >= LOCAL_FLAG],
-                         key=lambda i: (-lmax(i), -min(i.get("lm") or 0, i.get("lm_body") or 0), -i["score"]))
+        flagged = sorted([i for i in pool if lmax(i) >= LOCAL_FLAG], key=lambda i: (-lmax(i), -i["score"]))
         where = {id(i): n for n, grp in (("low score", low), ("lab", labprim),
                                          ("set aside as follow-up", followups),
                                          ("set aside as cited", cited)) for i in grp}
-        L += [f"## Flagged by the local model ({len(flagged)}; keywords scored these low or set them aside; "
+        n3 = sum(1 for i in flagged if lmax(i) >= 3)
+        L += [f"## Flagged by the local model ({len(flagged)}: rated 3 (read these first): {n3}; rated 2: "
+              f"{len(flagged) - n3}. Keywords scored these low or set them aside; "
               f"{lm_rated} stories rated by headline, {body_rated} also by article)", ""]
-        for it in flagged:
-            b = it.get("lm_body")
-            rating = f"headline {it.get('lm')}" + (f", article {b}" if b is not None else "")
-            why = it.get("body_reason") if (b or 0) >= LOCAL_FLAG else it.get("lm_reason")
-            L.append(line(it) + f" · {where.get(id(it), '')} · local {rating}: {why}")
-        if not flagged: L.append("- none")
-        L += [""]
+        for tier, name in ((3, "Rated 3 (read these first)"), (2, "Rated 2")):    # v4.7: tiers, keyword score within
+            group = [i for i in flagged if (lmax(i) >= 3) == (tier == 3)]
+            if not group: continue
+            L += [f"### {name} ({len(group)})", ""]
+            for it in group:
+                b = it.get("lm_body")
+                rating = f"headline {it.get('lm')}" + (f", article {b}" if b is not None else "")
+                why = it.get("body_reason") if (b or 0) >= LOCAL_FLAG else it.get("lm_reason")
+                L.append(line(it) + f" · {where.get(id(it), '')} · local {rating}: {why}")
+            L += [""]
+        if not flagged: L += ["- none", ""]
     if not a.no_video:
         L += ["## Videos kept (scored on transcript content)", ""]
         if not vkept:
