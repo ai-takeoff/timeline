@@ -29,6 +29,13 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v4.8 (forecast side, from the 21 Dec review): "already cited" also needs at least one
+rare word shared with the matching REFERENCES row (one found in at most 3 rows), so titles made of
+common words ("OpenAI rules out full recursive self-improvement") are no longer set aside. A story
+counts as a follow-up through shared organisations only if it also shares two core keywords and
+some title words, within 14 days. Primary texts are now saved for lab, evaluator and regulator
+items in "Also relevant" too. New keywords: goal drift, safety case, attorneys general,
+injunction, human oversight, independent evaluator, conceal, update-aware.
 Changes in v4.7 (digest side): the local model's flagged section is split into "rated 3 (read these
 first)" and "rated 2", each sorted by keyword score. The text-saving step looks Google News links up
 at most once every BODY_GNEWS_GAP seconds and retries refusals (HTTP 429) once at the end, so the
@@ -110,7 +117,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v4.7"
+VERSION = "v4.8"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -242,7 +249,10 @@ KEYWORDS = {
         "threat tracker", "gtig",
         # v4.5: the 14 Dec stories scored 0-2
         "risk report", "shutoff", "kill switch", "insider threat", "neuralese", "builds ai",
-        "ai that builds ai", "halt"],
+        "ai that builds ai", "halt",
+        # v4.8: the 21 Dec stories scored 0-4
+        "goal drift", "safety case", "attorneys general", "injunction", "human oversight",
+        "independent evaluator", "conceal", "update-aware"],
     1: ["agi", "agent", "agentic", "autonomous", "frontier model", "benchmark",
         "evaluation", "compute", "regulat", "export control", "executive order",
         "anthropic", "openai", "deepmind", "xai", "deepseek", "ai act", "incident",
@@ -665,7 +675,17 @@ def already_cited(item, ref_urls, ref_rows):
     if _REF_WORDS.get("key") != key:
         _REF_WORDS["key"] = key
         _REF_WORDS["rows"] = [set(re.findall(r"[a-z0-9]+", row)) for row in ref_rows]
-    return any(sum(1 for t in tok if t in words) / len(tok) >= need for words in _REF_WORDS["rows"])
+        df = {}
+        for words in _REF_WORDS["rows"]:
+            for w in words: df[w] = df.get(w, 0) + 1
+        _REF_WORDS["df"] = df
+    df = _REF_WORDS["df"]
+    # v4.8: the match must include a rare word (in at most 3 rows), not only common ones
+    for words in _REF_WORDS["rows"]:
+        shared = [t for t in tok if t in words]
+        if len(shared) / len(tok) >= need and any(df.get(t, 0) <= 3 for t in shared):
+            return True
+    return False
 _REF_WORDS = {}
 
 # --- memory of stories already reviewed ----------------------------------------
@@ -678,8 +698,12 @@ def follow_up(item, memory, now):
         mt = set(m["tok"])
         same = tok and mt and len(tok & mt) / len(tok | mt) >= 0.4
         if not same and orgs and set(m["orgs"]) == orgs:
+            # v4.8: same organisations alone grouped new stories with old ones (21 Dec: a Bloomberg
+            # story on self-improvement limits filed under a hunger strike); now also two core
+            # keywords and some shared title words, within 14 days
             age = (now - dt.datetime.fromisoformat(m["date"])).days
-            same = age <= 30 and len(core & set(m["core"])) >= 1
+            same = (age <= 14 and len(core & set(m["core"])) >= 2
+                    and bool(tok) and bool(mt) and len(tok & mt) / len(tok | mt) >= 0.2)
         if same:
             new_nums = numbers(hay) - set(m["nums"])
             has_news = bool(new_nums) or any(w in hay for w in NEW_DEVELOPMENT)
@@ -1184,7 +1208,7 @@ def main():
     n_txt = 0
     # v4.1: also save texts of up to MAX_FULLTEXT_PRIMARY low-score items from labs, evaluators
     # and regulators, so the unattended review can read primaries it cannot fetch itself
-    extra = [i for i in labprim + low if i.get("skind") in ("lab", "evaluator", "regulator")
+    extra = [i for i in labprim + also + low if i.get("skind") in ("lab", "evaluator", "regulator")
              and "news.google." not in i["link"]][:MAX_FULLTEXT_PRIMARY]
     # v4.7: Google News lookups at most one every BODY_GNEWS_GAP seconds (Google refuses faster ones),
     # and refusals (HTTP 429) retried once at the end of the step
