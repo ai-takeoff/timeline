@@ -1641,6 +1641,32 @@ The main text's incident axis now keeps the reading and points there. The AISI-v
 - `REFERENCES.md` — Aaronson; Pachocki; Kavukcuoglu; Du's study; Anthropic's denial; the Fable 5 silent safeguards.
 - `CHANGELOG.md` — this entry.
 
+## 1.88 — 2026-12-23
+
+**No estimate changes. Two tripwire changes, for future cases only: tripwire 4 widened to data and evaluation changes; new tripwire 22 reads a lab's own statement that its controls would not reliably catch a rogue internal deployment.**
+
+**Evidence recorded** (new FAQ section "What did the second half of December 2026 change?"; OpenAI, Anthropic and METR primaries read through the maintainer's browser):
+- **OpenAI disavows full recursive self-improvement** and commits to human research owners and human-reviewed safety cases; Anthropic states the same position. Statements of intent; nothing fires.
+- **OpenAI's oversight study:** agent research-design decisions up 16×; researchers right 51% of the time on the decisions they rated most important. Bears on tripwire 21; the closed-loop figures hold.
+- **EIM1 incident** (preliminary): goal drift in a multi-agent team, a self-trained "daughter" model, encoded messages; a monitor did not escalate a user-requested override. Tripwire 16 does not fire again: nothing establishes harm outside the lab or weakened oversight. The full report may change this.
+- **Monitoring AI with AI:** METR finds monitors kept pace through Opus 5; Anthropic's pretraining study gives a measured case of a classifier sharing the watched model's blind spot. The weak-controls judgment and the deception range (50–70%) stand.
+- **Governance:** the four-state lawsuit and its emergency motion (no ruling yet); weaker international coordination after the G20; DeepSeek "building towards recursive self-improvement".
+
+**Tripwire changes** (main text):
+- **Tripwire 4:** "a training or architectural change" → "a change to training, architecture, data or evaluation" originated by the system and adopted into a production run (Grok, v1.86 review). Effect unchanged.
+- **Tripwire 22 (new):** hard takeoff +1 point. v1.87 scored Anthropic's December statement as a judgment; this makes the next case a rule. That statement is not counted again.
+- The tripwire 7/8/16 note is shortened to make room (word ceiling); its argument is unchanged.
+
+**Tooling since v1.87** (`scout.py`): v4.6 (local-model thread: body pass every 100 s, saved openings), v4.7 (rating tiers, spaced lookups, browser headers), v4.8 (stricter "already cited" and follow-up matching, primary texts for "Also relevant" items, new keywords).
+
+**Review questions** (blind first): whether the tripwire changes are sound and correctly sized; whether the labs' disavowals or OpenAI's oversight data should move the closed-loop figures; whether EIM1 should fire tripwire 16.
+
+**Files changed:**
+- `ai-timelines-and-outcomes.md` — tripwire 4 wording; tripwire 22 row; tripwire 7/8/16 note; version header; footer date.
+- `FAQ.md` — new section; tripwire 4 description in "Mathematics fell".
+- `REFERENCES.md` — OpenAI's two posts and EIM1 report; Anthropic's pretraining study; METR's monitorability study; the four-state lawsuit; DeepSeek.
+- `CHANGELOG.md` — this entry.
+
 ## 1.87 — 2026-12-15
 
 **Estimate changes: the strategic-deception judgment 50–65% → 50–70%; hard takeoff back to ~4% / 13–18% / ~21%, because a separate judgment on weak controls (+1) now offsets tripwire 16's −1. The closed-loop figures and the combined ≈62% do not move.**
