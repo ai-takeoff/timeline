@@ -1653,13 +1653,15 @@ The main text's incident axis now keeps the reading and points there. The AISI-v
 - **Governance:** the four-state lawsuit and its emergency motion (no ruling yet); weaker international coordination after the G20; DeepSeek "building towards recursive self-improvement".
 
 **Tripwire changes** (main text):
-- **Tripwire 4:** "a training or architectural change" → "a change to training, architecture, data or evaluation" originated by the system and adopted into a production run (Grok, v1.86 review). Effect unchanged.
-- **Tripwire 22 (new):** hard takeoff +1 point. v1.87 scored Anthropic's December statement as a judgment; this makes the next case a rule. That statement is not counted again.
+- **Tripwire 4:** "a training or architectural change" → "a change to training, architecture, data or evaluation" originated by the system and adopted into a production run (Grok, v1.86 review). The points are unchanged; firing becomes more likely, as intended. After review: an evidence standard (the lab's account must show the model generated, implemented and validated the change, adopted into a named production run) and a rule that tripwire 17 owns frozen-weight gains not adopted into a run.
+- **Tripwire 22 (new):** hard takeoff +1 point. v1.87 scored Anthropic's December statement as a judgment; this makes the next case a rule. That statement is not counted again, so the rule has no current effect. After review: "automated-R&D threshold" defined as one the lab itself sets.
 - The tripwire 7/8/16 note is shortened to make room (word ceiling); its argument is unchanged.
 
 **Tooling since v1.87** (`scout.py`): v4.6 (local-model thread: body pass every 100 s, saved openings), v4.7 (rating tiers, spaced lookups, browser headers), v4.8 (stricter "already cited" and follow-up matching, primary texts for "Also relevant" items, new keywords).
 
-**Review questions** (blind first): whether the tripwire changes are sound and correctly sized; whether the labs' disavowals or OpenAI's oversight data should move the closed-loop figures; whether EIM1 should fire tripwire 16.
+**What review changed** (Grok, DeepSeek, Gemini; blind first): no estimate change, with the reasons now stated in the FAQ (all three blind closed-loop answers at or below the figures; after reading, all three saw upward pressure from the oversight data; blind hard-takeoff answers 15%, 20% and 12%). Tripwire 4 evidence standard and precedence over 17; tripwire 22 threshold defined; EIM1 flagged as self-report, with "weakened oversight" left open; the METR–Anthropic comparison softened and the token leak recorded as a containment lapse; Anthropic's disavowal marked secondary and given no weight. Queued for v1.89: tripwire 16's sign, a comprehension-based threshold for tripwire 21, a court-order governance tripwire.
+
+**Review questions as asked** (blind first): whether the tripwire changes are sound and correctly sized; whether the labs' disavowals or OpenAI's oversight data should move the closed-loop figures; whether EIM1 should fire tripwire 16.
 
 **Files changed:**
 - `ai-timelines-and-outcomes.md` — tripwire 4 wording; tripwire 22 row; tripwire 7/8/16 note; version header; footer date.
