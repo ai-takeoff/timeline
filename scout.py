@@ -29,6 +29,12 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v4.9 (local model only): the body pass looks Google News links up one every 40 s
+(was 100 s; a 22 Dec test refused 1 of 60 lookups 30 s apart), so a large week's links fit; it runs
+until BODY_END (5 h after the run starts) instead of stopping at a separate 3.5 h budget; it reads
+stories rated 3 by headline first (their openings serve the review), then 1 (where the article
+rescues useful items), then 2, then 0, higher keyword scores first within each; and a publisher's
+HTTP 429 is retried once, later in the pass.
 Changes in v4.8 (forecast side, from the 21 Dec review): "already cited" also needs at least one
 rare word shared with the matching REFERENCES row (one found in at most 3 rows), so titles made of
 common words ("OpenAI rules out full recursive self-improvement") are no longer set aside. A story
@@ -117,7 +123,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v4.8"
+VERSION = "v4.9"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -326,11 +332,13 @@ LOCAL_MODEL = "qwen4:35b-a3b"   # v4.2; was qwen2.5:14b (bench 12 Dec 2026)
 LOCAL_MAX = 700                 # items per run; about 8 s each on a Tesla M40
 LOCAL_FLAG = 2                  # ratings of 2 or 3 are flagged
 BODY_CHARS = 1500              # v4.4: characters of article text given to the body rating
-BODY_BUDGET = int(3.5 * 3600)   # v4.6: the body pass may take 3.5 hours (was 2), because of BODY_GNEWS_GAP
-BODY_END = int(4.5 * 3600)      # v4.6: and ends at most 4.5 hours after the run starts, so the digest is ready
-                                #       well before the review (cron 06:30 UTC, review 12:43 UTC)
-BODY_GNEWS_GAP = 100            # v4.6: seconds between Google News lookups (Google refuses fast ones)
-BODY_GNEWS_RETRY = 600          # v4.6: a link Google refused (HTTP 429) is tried once more, this much later
+BODY_END = int(5 * 3600)        # v4.9: the body pass ends at most 5 hours after the run starts (was 4.5 h, with a
+                                #       separate 3.5 h budget), so the digest is ready by about 11:35 UTC, an hour
+                                #       before the review (cron 06:30 UTC, review 12:43 UTC)
+BODY_BUDGET = BODY_END          # v4.9: no separate budget any more; kept so older references still work
+BODY_GNEWS_GAP = 40             # v4.9: seconds between Google News lookups (was 100; Google refuses 1 s apart)
+BODY_GNEWS_RETRY = 600          # v4.6: a link refused with HTTP 429 (by Google or, v4.9, by the publisher)
+                                #       is tried once more, this much later
 BODY_MAX_GNEWS_FAIL = 8         # v4.6: stop resolving only after 8 failures in a row (was 3, at 1 s apart)
 BODY_SAVE = "local-model-bodies.jsonl"   # v4.6: the article openings read, for offline tests
 LOCAL_THINK = False             # v4.3: --think lets thinking models reason first (slower)
@@ -871,19 +879,22 @@ def body_score(stories, run):
     already saved. v4.6: reads direct links, and between them looks Google News links up one
     every BODY_GNEWS_GAP seconds; a link Google refuses with HTTP 429 is tried once more after
     BODY_GNEWS_RETRY; Google News lookups stop only after BODY_MAX_GNEWS_FAIL failures in a row.
-    Stories whose headline was rated 1 go first, then 0, then the ones already flagged. The
-    openings read are saved to BODY_SAVE. Returns (fetched, rated)."""
+    v4.9: stories rated 3 by headline go first (the review reads their openings), then 1 (where
+    the article rescues useful items), then 2, then 0, higher keyword scores first within each;
+    a publisher's HTTP 429 is retried once after BODY_GNEWS_RETRY. The openings read are saved to
+    BODY_SAVE. Returns (fetched, rated)."""
     todo = [it for it in stories if it.get("lm") is not None and it.get("kind") != "arxiv"]
-    order = lambda it: {1: 0, 0: 1}.get(it.get("lm"), 2)        # near-misses first; flagged ones last
+    order = lambda it: ({3: 0, 1: 1, 2: 2}.get(it.get("lm"), 3), -it.get("score", 0))   # v4.9
     isg = lambda it: not it.get("file") and "news.google." in (it.get("link") or "")
     direct = sorted([it for it in todo if not isg(it)], key=order)
     gnews = sorted([it for it in todo if isg(it)], key=order)
     for it in todo:
         it["lm_body"], it["body_reason"] = None, ""
     t0 = time.time()
-    deadline = min(t0 + BODY_BUDGET, T0 + BODY_END)
+    deadline = T0 + BODY_END
     fetched = rated = gfail = errors = 0
     gstop, stop, last_g, retry = False, False, 0.0, []           # retry: [(not before, item)]
+    pretry = []                                                  # v4.9: publisher 429s, [(not before, item)]
     out = open(run / BODY_SAVE, "w")
 
     def read(it, url):
@@ -898,6 +909,10 @@ def body_score(stories, run):
         except Exception as e:
             it["body_reason"] = (f"not fetched (HTTP {e.code})" if isinstance(e, urllib.error.HTTPError)
                                  else f"not fetched ({type(e).__name__})")
+            if (isinstance(e, urllib.error.HTTPError) and e.code == 429 and not it.get("_pretried")
+                    and not it.get("file")):
+                it["_pretried"] = True                           # v4.9: publisher 429, try once more later
+                pretry.append((time.time() + BODY_GNEWS_RETRY, it))
             return
         if not body:
             it["body_reason"] = "no readable text (paywall or script-only)"; return
@@ -911,7 +926,7 @@ def body_score(stories, run):
             if errors >= LOCAL_MAX_ERRORS:
                 log(f"  body pass: {errors} rating failures in a row, stopping", always=True); stop = True
 
-    while (direct or gnews or retry) and not stop:
+    while (direct or gnews or retry or pretry) and not stop:
         now = time.time()
         if now > deadline:
             log(f"  body pass: time limit reached after {rated} rated", always=True); break
@@ -939,7 +954,10 @@ def body_score(stories, run):
         elif direct:
             it = direct.pop(0)
             read(it, it.get("link") or "")
-        elif gstop or not (gnews or retry):
+        elif (pdue := next((r for r in pretry if r[0] <= now), None)):
+            pretry.remove(pdue)
+            read(pdue[1], pdue[1].get("link") or "")
+        elif (gstop or not (gnews or retry)) and not pretry:
             break
         else:
             time.sleep(5)                                      # waiting for the next lookup slot
