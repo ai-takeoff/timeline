@@ -29,6 +29,10 @@ Usage:
     python scout.py --no-video            # skip YouTube entirely
     python scout.py --useful a1b2c d3e4f  # record which digest items were used (no run)
 
+Changes in v4.10 (local model only): for primaries (stories from lab, evaluator or regulator
+sources, or pages on their sites and on government domains) the body pass also saves the full
+page text, up to BODY_FULL_CHARS, in local-model-bodies.jsonl (field "full"), so the unattended
+review can read primaries it cannot fetch. The rating still uses the first BODY_CHARS.
 Changes in v4.9 (local model only): the body pass looks Google News links up one every 40 s
 (was 100 s; a 22 Dec test refused 1 of 60 lookups 30 s apart), so a large week's links fit; it runs
 until BODY_END (5 h after the run starts) instead of stopping at a separate 3.5 h budget; it reads
@@ -123,7 +127,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
-VERSION = "v4.9"
+VERSION = "v4.10"
 
 # ----------------------------------------------------------------------------
 # SOURCES: edit freely. A source that fails is reported in the digest; the run continues.
@@ -341,6 +345,13 @@ BODY_GNEWS_RETRY = 600          # v4.6: a link refused with HTTP 429 (by Google 
                                 #       is tried once more, this much later
 BODY_MAX_GNEWS_FAIL = 8         # v4.6: stop resolving only after 8 failures in a row (was 3, at 1 s apart)
 BODY_SAVE = "local-model-bodies.jsonl"   # v4.6: the article openings read, for offline tests
+BODY_FULL_CHARS = 40000         # v4.10: full text saved for primaries (field "full"), for the review
+BODY_PRIMARY_KINDS = ("lab", "evaluator", "regulator")   # v4.10: source kinds counted as primaries
+BODY_PRIMARY_SITES = ("openai.com", "anthropic.com", "deepmind.google", "deepmind.com", "blog.google",
+                      "ai.meta.com", "x.ai", "mistral.ai", "metr.org", "epoch.ai", "apolloresearch.ai",
+                      "redwoodresearch.org", "far.ai", "alignmentforum.org", "aisi.gov.uk", "europa.eu",
+                      "canada.ca")       # v4.10: sites whose pages count as primaries
+BODY_PRIMARY_TLDS = (".gov", ".gov.uk", ".gc.ca", ".gov.au", ".gouv.fr", ".europa.eu", ".mil")
 LOCAL_THINK = False             # v4.3: --think lets thinking models reason first (slower)
 THINKING_FAMILIES = ("qwen3", "qwen4", "gpt-oss", "deepseek-r1")  # models that think unless told not to
 LOCAL_BUDGET = 3 * 3600         # stop rating after 3 hours, so the digest is ready long before the 07:43 review
@@ -874,6 +885,15 @@ def watch_page(name, url, base):
     f.write_text(text)
     return f"CHANGED ({len(diff)} lines differ)", diff[:40]
 
+def is_primary(it, url):
+    """v4.10: a story from a lab, evaluator or regulator source (skind), or a page on such a site or
+    a government domain. Stories whose text the digest already saved (it["file"]) are skipped."""
+    if it.get("skind") in BODY_PRIMARY_KINDS:
+        return True
+    host = (urllib.parse.urlparse(url).hostname or "").lower()
+    return (any(host == s or host.endswith("." + s) for s in BODY_PRIMARY_SITES)
+            or any(host.endswith(t) for t in BODY_PRIMARY_TLDS))
+
 def body_score(stories, run):
     """v4.4: rate each story again with the opening of the article. Reuses texts the digest
     already saved. v4.6: reads direct links, and between them looks Google News links up one
@@ -917,8 +937,11 @@ def body_score(stories, run):
         if not body:
             it["body_reason"] = "no readable text (paywall or script-only)"; return
         fetched += 1; it["body_chars"] = min(len(body), BODY_CHARS)
-        out.write(json.dumps(dict(id=it["id"], link=url or it.get("link", ""),
-                                  text=body[:BODY_CHARS])) + "\n")
+        rec = dict(id=it["id"], link=url or it.get("link", ""), text=body[:BODY_CHARS])
+        if (not it.get("file") and len(body) > BODY_CHARS
+                and is_primary(it, url or it.get("link", ""))):
+            rec["full"] = body[:BODY_FULL_CHARS]                  # v4.10: for the review
+        out.write(json.dumps(rec) + "\n")
         try:
             it["lm_body"], it["body_reason"] = local_rate(it, body); rated += 1; errors = 0
         except Exception as e:
