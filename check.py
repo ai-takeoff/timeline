@@ -20,7 +20,12 @@ DOC = Path("ai-timelines-and-outcomes.md")
 LOG = Path("CHANGELOG.md")
 README = Path("README.md")
 
-WORD_CEILING = 8050  # drift guard; raise deliberately, never incidentally.
+WORD_CEILING = 8150  # drift guard; raise deliberately, never incidentally.
+# Raised from 8050 at v1.90: the silent-reasoning finding (Model 7) needed a
+# new tripwire (23) and a sentence saying which inputs it moved. v1.89 had
+# already filled the ceiling, and three v1.90 items queued since v1.88
+# (tripwire 16's reach, tripwire 21's threshold, a court-order tripwire)
+# were deferred rather than squeezed in.
 # Raised from 7850 at v1.73: tripwire 18 (a new row) and the first
 # third-party measurement of AI-attributable acceleration (METR at
 # Anthropic), which the cognitive timeline figures now rest on, needed

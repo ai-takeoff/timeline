@@ -1641,6 +1641,29 @@ The main text's incident axis now keeps the reading and points there. The AISI-v
 - `REFERENCES.md` — Aaronson; Pachocki; Kavukcuoglu; Du's study; Anthropic's denial; the Fable 5 silent safeguards.
 - `CHANGELOG.md` — this entry.
 
+## 1.90 — 2026-12-28
+
+**Estimate change: hard takeoff 13–18% → 16–21% for 2030 (~4% → ~5% for 2028, ~21% → ~24% for 2035); combined extinction or permanent disempowerment ≈62% → ≈65% (46–78% → 49–82%); extinction unchanged at ≈12%. New tripwire 23. The closed-loop dates do not move.**
+
+**Model 7's silent reasoning** (conflict of interest: Anthropic's model). Raised by the maintainer, who judged it more important than v1.89 allowed. Grok, DeepSeek and Gemini (fresh thread) were asked blind before any change. New FAQ section "What does Model 7's silent reasoning change?".
+- **The finding:** Anthropic reports Model 7's reasoning without written chain of thought far off-trend; METR finds a no-CoT time horizon of multiple hours. Its overall capability, with written reasoning allowed, is on trend. The reported 12/12 Putnam result is secondary and unconfirmed.
+- **Read as oversight more than speed.** Silent reasoning in METR's tests used filler tokens, each costing a full computation step, so it is not shown to be cheaper; Model 8 is not overall stronger than Model 7. The closed-loop dates hold.
+- **Hard takeoff +3 points (judgment):** whether institutions can track a takeoff depends partly on seeing what models are doing. Nine blind answers since v1.88 average about 18%.
+- **Inputs to the combined figure:** the share of survivors lost directly to misaligned systems (m) widened upward (cognitive RSI 25–40% → 30–50%; human-less 35–50% → 40–60%); alignment largely solved at loop-close 15–35% → 12–30%. Unsolved-row cells: cognitive 52–71% disempowerment / 19–35% flourishing; human-less 47–66% / 13–26%.
+- **Not 68–73%,** as two reviewers suggested: the no-RSI and solved rows do not depend on detection, and 70% would need most survivors lost directly to misaligned systems.
+- **Tripwire 23:** a published test of monitoring that does not read the model's reasoning, against planted misbehaviour by a model with strong silent reasoning. Catches most: m −5 points. Misses most: m +5 points, hard takeoff +1.
+- **Word ceiling** 8,050 → 8,150, for tripwire 23 and one main-text sentence. The other items queued for v1.90 are deferred rather than squeezed in.
+
+**Review questions** (blind first): the size of the hard-takeoff move; whether m and the alignment judgment are the right inputs and moved the right amount; whether the combined figure should move further; tripwire 23's design and magnitudes; whether the closed-loop dates should hold.
+
+**Files changed:**
+- `ai-timelines-and-outcomes.md` — version header; at-a-glance figures; hard-takeoff row; unsolved-row cells and the comparisons drawn from them; alignment judgment and a sentence on silent reasoning; combined figure; RSI-adds comparison; tripwire 23.
+- `FAQ.md` — new section; the combined-figure derivation and sensitivity recomputed; m table and worked case.
+- `REFERENCES.md` — Anthropic's no-CoT chart; METR's no-CoT findings and filler tokens; the Putnam report (unconfirmed); Model 8.
+- `README.md` — summary figures (the brief's "last changed" marker was stale at v1.84); status.
+- `check.py` — word ceiling.
+- `CHANGELOG.md` — this entry.
+
 ## 1.89 — 2026-12-28
 
 **Estimate change: the strategic-deception judgment rises from 50–70% to 55–70% (60–75% in the reviewed draft). Tripwire 22 widened and tightened for future cases. Hard takeoff, the closed-loop figures and the combined ≈62% do not move.**

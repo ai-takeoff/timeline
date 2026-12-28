@@ -60,7 +60,7 @@ If you find a documented case that meets the de facto branch, open a Finding iss
 
 ## What is the overall probability? The table only gives conditionals.
 
-The main document states one combined figure: extinction or permanent disempowerment by 2060 **≈62%**, extinction alone **≈12%**. Here is how it is built, so you can rerun it with your own inputs.
+The main document states one combined figure: extinction or permanent disempowerment by 2060 **≈65%**, extinction alone **≈12%** (≈62% until v1.90; see "What does Model 7's silent reasoning change?"). Here is how it is built, so you can rerun it with your own inputs.
 
 ### Inputs
 
@@ -68,36 +68,36 @@ The main document states one combined figure: extinction or permanent disempower
 |---|---|---|---|
 | Closed-loop cognitive RSI by 2040 | 73–86% | 79.5% | Extends the timeline table's ~70–75% by 2035; not otherwise stated in the document |
 | Human-less RSI by 2040, given cognitive RSI | 25–35% | 30% | Physical table |
-| Alignment largely solved at loop-close | 15–35% | 25% | Author judgment, stated in the main document |
+| Alignment largely solved at loop-close | 12–30% (15–35% until v1.90) | 21% | Author judgment, stated in the main document |
 | Holds through 2060, given solved at loop-close | 50–75% | 62.5% | Author judgment, stated in the main document |
 | Outcome cells | As in the table | Cell midpoints | Outcome table |
 
-The two alignment judgments were set after seeing elicitations from other AI systems, which share training data and framing with the author; they are not independent, and the elicitations are not treated as evidence. A solution counts for the "solved" rows only if it holds through 2060, so their effective weight is the product: about 16% at midpoints.
+The two alignment judgments were set after seeing elicitations from other AI systems, which share training data and framing with the author; they are not independent, and the elicitations are not treated as evidence. A solution counts for the "solved" rows only if it holds through 2060, so their effective weight is the product: about 13% at midpoints.
 
 ### Result at midpoints
 
 | Scenario | Weight | Extinction + disempowerment (row midpoints) | Contribution |
 |---|---|---|---|
-| Human-less RSI, unsolved | 20.1% | 78.5% | 15.8 |
-| Human-less RSI, solved | 3.7% | 20.5% | 0.8 |
-| Cognitive-only RSI, unsolved | 47.0% | 70% | 32.9 |
-| Cognitive-only RSI, solved | 8.7% | 17% | 1.5 |
+| Human-less RSI, unsolved | 20.7% | 81.2% | 16.8 |
+| Human-less RSI, solved | 3.1% | 20.5% | 0.6 |
+| Cognitive-only RSI, unsolved | 48.3% | 73.3% | 35.4 |
+| Cognitive-only RSI, solved | 7.3% | 17% | 1.2 |
 | No closed-loop RSI by 2040 | 20.5% | 52.5% | 10.8 |
-| **Total** | 100% | | **≈61.7** |
+| **Total** | 100% | | **≈64.9** |
 
-Extinction alone, computed the same way, comes to about 11.9%. The no-RSI row alone contributes about 11 points, so even a large cut to the probability of RSI leaves substantial risk.
+Extinction alone, computed the same way, comes to about 12.1%. The no-RSI row alone contributes about 11 points, so even a large cut to the probability of RSI leaves substantial risk.
 
 ### Sensitivity
 
 | Change, others at midpoint | Extinction | Extinction + disempowerment |
 |---|---|---|
-| Alignment solved at 15% / 35% | 12.5% / 11.3% | 64.4% / 59.0% |
-| Holds through 2060 at 50% / 75% | 12.2% / 11.6% | 63.0% / 60.3% |
-| Closed-loop RSI by 2040 at 73% / 86% | 11.3% / 12.4% | 60.9% / 62.4% |
-| Every outcome cell at its low / high end | 8.7% / 15.1% | 50.7% / 72.6% |
-| Every input at its optimistic / pessimistic end | 7.2% / 17.4% | 46.2% / 78.2% |
+| Alignment solved at 12% / 30% | 12.7% / 11.6% | 67.5% / 62.3% |
+| Holds through 2060 at 50% / 75% | 12.4% / 11.9% | 66.1% / 63.7% |
+| Closed-loop RSI by 2040 at 73% / 86% | 11.5% / 12.7% | 63.9% / 65.9% |
+| Every outcome cell at its low / high end | 8.9% / 15.4% | 53.2% / 76.7% |
+| Every input at its optimistic / pessimistic end | 7.4% / 17.6% | 48.7% / 82.3% |
 
-**What this shows.** The combined figure moves only a few points with the alignment parameters, because even at their high end the "solved" rows carry less than a third of the weight. Almost all of the result comes from the unsolved rows and the no-RSI row, and its width comes from the outcome cells themselves. A reader who wants to argue the figure down has to argue those cells down. Arguing that alignment is more likely to be solved is not enough on its own. Nor is arguing that RSI is less likely: with the no-RSI row this high, moving closed-loop RSI by 2040 from 73% to 86% changes the combined figure by about one and a half points. It mainly changes the *mix*, toward extinction.
+**What this shows.** The combined figure moves only a few points with the alignment parameters, because even at their high end the "solved" rows carry less than a third of the weight. Almost all of the result comes from the unsolved rows and the no-RSI row, and its width comes from the outcome cells themselves. A reader who wants to argue the figure down has to argue those cells down. Arguing that alignment is more likely to be solved is not enough on its own. Nor is arguing that RSI is less likely: with the no-RSI row this high, moving closed-loop RSI by 2040 from 73% to 86% changes the combined figure by about two points. It mainly changes the *mix*, toward extinction.
 
 ### What the figure does not include
 
@@ -154,12 +154,12 @@ Flourishing is what remains:
 - Flourishing = (100 − extinction) × (1 − m) × (1 − R)
 - Disempowerment = (100 − extinction) × [m + (1 − m) × R]
 
-A worked case, cognitive RSI with every input at its midpoint: extinction 11.5%, m 32.5%, R 50%. Flourishing = 88.5 × 0.675 × 0.5 = 29.9%. Disempowerment = 88.5 × 0.6625 = 58.6%.
+A worked case, cognitive RSI with every input at its midpoint: extinction 11.5%, m 40%, R 50%. Flourishing = 88.5 × 0.6 × 0.5 = 26.6%. Disempowerment = 88.5 × 0.7 = 62.0%.
 
 | Row | Extinction | m | R | Flourishing implied | Cells as set: disempowerment / flourishing |
 |---|---|---|---|---|---|
-| Cognitive RSI, unsolved | 8–15% | 25–40% | 45–55% | ~23–38% | 50–67% / 23–38% |
-| Human-less RSI, unsolved | 20–30% | 35–50% | 45–55% | ~16–29% | 45–62% / 16–29% |
+| Cognitive RSI, unsolved | 8–15% | 30–50% (25–40% until v1.90) | 45–55% | ~19–35% | 52–71% / 19–35% |
+| Human-less RSI, unsolved | 20–30% | 40–60% (35–50% until v1.90) | 45–55% | ~13–26% | 47–66% / 13–26% |
 
 Given m and R as stated, the formulas yield these ranges, and the cells are set to them, so anyone rerunning the steps gets the table. That makes the cells reproducible, not certain: m and R are themselves judgments.
 
@@ -167,7 +167,7 @@ Given m and R as stated, the formulas yield these ranges, and the cells are set 
 
 **The solved rows do not change.** Alignment there is the agency-preserving kind, by the main document's definition: such a system actively sustains humans' capacity to reverse delegation, so R is near zero. A system that merely respected human preferences, including the preference to delegate, would not meet that definition, and its outcomes would score as disempowerment. The solved rows' remaining 10–20% disempowerment is not the ratchet. It is pathway A: some humans using aligned systems to take control beyond the reach of everyone else, which is still humanity losing collective control.
 
-**Effect.** At v1.77 the combined figure rose from ≈54% to ≈62% (46–79%). Extinction is unchanged at ≈12%, because only the disempowerment and flourishing cells moved. Under unsolved alignment, RSI now adds about 6–11 points of disempowerment, where before the column was roughly flat. The full loop shows less disempowerment than cognitive-only because more of its mass goes to extinction; it is worse overall.
+**Effect.** At v1.77 the combined figure rose from ≈54% to ≈62% (46–79%); at v1.90, with m raised for silent reasoning, to ≈65% (49–82%). Extinction is unchanged at ≈12%, because only the disempowerment and flourishing cells moved. Under unsolved alignment, RSI now adds about 9–14 points of disempowerment (6–11 before v1.90), where before the column was roughly flat. The full loop shows less disempowerment than cognitive-only because more of its mass goes to extinction; it is worse overall.
 
 ---
 
@@ -628,3 +628,51 @@ METR embedded researchers at Anthropic from late September to 11 December 2026, 
 ### Queued for v1.90
 
 Whether Model 7's no-reasoning capability should move hard takeoff or the loss-of-control figures (a blind question); tripwire 16's sign (whether disclosure should lower hard takeoff at all) and its reach (whether an evaluator's public report counts as disclosure); a tripwire 21 threshold read from researchers' understanding of agent decisions; a governance tripwire for court orders (the four-state suit's emergency motion); the main text's word ceiling, now reached, which those changes would need raised deliberately.
+
+---
+
+## What does Model 7's silent reasoning change? (added v1.90)
+
+**Conflict of interest.** The model is Anthropic's, the author's developer. The maintainer judged this finding more important than the author's v1.89 reading allowed; three outside models were asked blind before any change, and the changes below raise risk figures.
+
+### The finding
+
+- **Anthropic (10 December):** Model 7's ability to reason without a written chain of thought is "off-trend". On Anthropic's math and science suite, problems it solves half the time without writing anything would take an earlier strong model about 14,000 tokens of written reasoning, against about 1,600 for Model 4 (figures as read by secondary coverage of the report's chart). Its overall capability, with written reasoning allowed, is on Anthropic's steep existing trend.
+- **METR (22 December):** Model 7 "seemed to have a no-CoT time horizon of multiple hours": tasks that take human experts hours, done without readable reasoning. Without it, the model resolved some minor recently solved open math problems and found and exploited a patched editor bug. The tests gave it a long run of content-free filler tokens: no readable notes, but extra computation.
+- **Putnam:** reports that it solved all 12 problems of a Putnam competition this way are secondary and were not found in the parts of METR's report read. Earlier systems had reached 12/12 with written reasoning.
+- **Model 8:** in most early tests not overall more capable than Model 7; slightly better at ML research, significantly better at writing kernels (secondary).
+
+### Capability or oversight?
+
+- **Speed: little change.** How fast AI improves AI depends on its best performance with written reasoning allowed, which is on trend. The argument that silent reasoning is cheaper does not hold for these tests: each filler token costs a full computation step, like a written one. Model 8 is an early point against the reading that the ability compounds. The closed-loop dates hold.
+- **Oversight: a real loss.** Reading a model's written reasoning is one of the main ways labs catch misbehaviour, and METR already found written reasoning more benign than behaviour. A model that can do hours of work silently can plan without leaving that trace. This bears on whether institutions can see a takeoff coming, and on whether misaligned systems are caught before humans lose control.
+
+### What it changes
+
+- **Hard takeoff: 13–18% → 16–21% for 2030** (~4% → ~5% for 2028, ~21% → ~24% for 2035), as a judgment (+3 points). A takeoff "too fast to track" depends partly on whether anyone can see what the models are doing. Nine blind answers across v1.88–v1.90 average about 18%, at the top of the old range. The move is not larger because the speed half of the argument is not shown.
+- **Share of survivors lost directly to misaligned systems (m), in the unsolved rows:** cognitive RSI 25–40% → 30–50%, human-less RSI 35–50% → 40–60%. Widened upward rather than shifted: if monitoring that does not read reasoning proves to work (tripwire 23), m sits near its old values. Cells: cognitive RSI unsolved disempowerment 52–71%, flourishing 19–35%; human-less 47–66% and 13–26%.
+- **Alignment largely solved at loop-close: 15–35% → 12–30%.** It is harder to fix and to confirm what cannot be seen.
+- **Combined: ≈62% → ≈65% (49–82%); extinction stays ≈12%.** Two reviewers suggested 68–73%. The structure resists that: the no-RSI row (about 11 points) and the solved rows do not depend on detection, and reaching 70% would need m near 55–65% for cognitive RSI, most survivors lost directly to misaligned systems, which is more than the loss of one detection method supports.
+- **Unchanged:** the closed-loop dates; the deception judgment (55–70%, already raised partly on this finding in v1.89).
+- **Tripwire 23, new:** a published test of monitoring that does not read the model's reasoning (activation probes, action monitors), against planted misbehaviour by a model with strong silent reasoning. Catches most: m −5 points (combined ≈−1.5). Misses most: m +5 points and hard takeoff +1.
+- **A successor built with silent reasoning** (a reviewer's test) is read under tripwire 4, a system-originated change adopted into a production run; silence adds nothing to its score.
+- **Word ceiling** raised from 8,050 to 8,150 for tripwire 23 and one sentence in the main text.
+
+### Outside answers before the change (28 December; blind first, Gemini in a fresh thread)
+
+| | Grok | Gemini | DeepSeek | v1.89 |
+|---|---|---|---|---|
+| Significance, 1–10 | 6–7 | 7 | 7.5 | — |
+| Mainly | oversight | oversight | both, oversight more | — |
+| Closed loop 2028 / 2030 / 2035 | 20 / 45 / 75% | 25 / 55 / 85% | 25–35 / 45–55 / 70–80% | ~20–25 / ~45–50 / ~70–75% |
+| Hard takeoff 2030 | ~8% | 20% | 25–35% | 13–18% |
+| Labs can reliably detect unintended goals at loop-closing capability | 25–30% | 30% | 15–25% | — |
+| After reading the forecast: hard takeoff | +2–4 pts | +5–10 pts | 18–25% | — |
+| After reading the forecast: combined ≈62% | up | ~68–72% | ~68–73% | — |
+
+All three called it important but not ChatGPT-scale, and mainly an oversight problem; all three said hard takeoff and the combined figure had not absorbed it. Grok's blind hard-takeoff answer was 20% in the v1.89 review the same morning. DeepSeek lowered its second answer partly because it read the forecast as having already considered this finding for hard takeoff; it had not, so its blind 25–35% is the cleaner figure.
+
+### Still queued
+
+Tripwire 16's sign and reach (whether an evaluator's public report counts as disclosure); a tripwire 21 threshold read from researchers' understanding of agent decisions; a court-order governance tripwire; checking a report that METR's work delayed parts of Model 7's internal rollout.
+
