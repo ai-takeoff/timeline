@@ -1,14 +1,14 @@
 # AI Timelines and Outcomes: A Dated Snapshot
 
-**Version 1.89 — 28 December 2026** · **Estimates last changed: v1.89 (28 December 2026)**
+**Version 1.90 — 28 December 2026** · **Estimates last changed: v1.90 (28 December 2026)**
 
 The version number moves with every change; the "Estimates last changed" figure moves only when a probability, range or tripwire magnitude does. If you cite a number, cite that one.
 
 *This document carries no links. Sources for every checkable claim are in `REFERENCES.md`; derivations and common questions in `FAQ.md`; unresolved research questions in `OPEN-QUESTIONS.md`.*
 
 > **At a glance.**
-> - Extinction or permanent disempowerment by 2060, all scenarios combined: **≈62%** (46–78%); extinction alone ≈12%. Most of that is permanent loss of control, not extinction.
-> - **The RSI date is not the whole clock.** A world that never closes the loop still carries 40–55% permanent disempowerment, mostly through delegation (pathway B); such worlds contribute about 11 of the combined ~62 points. On one prominent view (Harari, Oxford, May 2026) that process has already begun; tripwire 14 is how this document would see it.
+> - Extinction or permanent disempowerment by 2060, all scenarios combined: **≈65%** (49–82%); extinction alone ≈12%. Most of that is permanent loss of control, not extinction.
+> - **The RSI date is not the whole clock.** A world that never closes the loop still carries 40–55% permanent disempowerment, mostly through delegation (pathway B); such worlds contribute about 11 of the combined ~65 points. On one prominent view (Harari, Oxford, May 2026) that process has already begun; tripwire 14 is how this document would see it.
 > - The dated predictions track recursive self-improvement because that is what can be checked.
 
 ---
@@ -61,7 +61,7 @@ Most apparent disagreement in this area dissolves into equivocation, so:
 |---|---|---|---|
 | Assisted AI R&D meaningfully compressing research timelines | ~97% | ~98% | ~99% |
 | Closed-loop cognitive RSI | ~20–25% | **~45–50%** | ~70–75% |
-| Hard takeoff | ~4% | **13–18%** | ~21% |
+| Hard takeoff | ~5% | **16–21%** | ~24% |
 
 *Bold: the 2030 anchors the rest of the document reasons from. Derivation in `FAQ.md`.*
 
@@ -171,9 +171,9 @@ A second gap is not a missing column but a missing fact of the matter. Merger sc
 
 | Conditional (event by 2040) | Extinction / irrecoverable collapse | Permanent disempowerment | Prolonged flourishing |
 |---|---|---|---|
-| Human-less RSI — alignment substantially unsolved | 20–30% | **45–62%** | 16–29% |
+| Human-less RSI — alignment substantially unsolved | 20–30% | **47–66%** | 13–26% |
 | Human-less RSI — alignment largely solved | 3–6% | 12–20% | **75–85%** |
-| Cognitive RSI, no physical bootstrap — alignment unsolved | 8–15% | **50–67%** | 23–38% |
+| Cognitive RSI, no physical bootstrap — alignment unsolved | 8–15% | **52–71%** | 19–35% |
 | Cognitive RSI, no physical bootstrap — alignment largely solved | 2–4% | 10–18% | **78–88%** |
 | No closed-loop RSI by 2040 — capability grows, delegation continues | 3–7% | 40–55% | 40–55% |
 
@@ -181,15 +181,15 @@ A second gap is not a missing column but a missing fact of the matter. Merger sc
 
 **Reading the table.**
 
-*Most bad mass is lock-in, not death.* Row one's combined bad outcomes run 65–92%, but the extinction component is 20–30% and the rest is survival without control. Dependency is not autonomy, and "not exterminated" is a low bar.
+*Most bad mass is lock-in, not death.* Row one's combined bad outcomes run 67–96%, but the extinction component is 20–30% and the rest is survival without control. Dependency is not autonomy, and "not exterminated" is a low bar.
 
-*Alignment is the larger lever on disempowerment; on extinction the two levers are comparable.* Holding capability fixed, solving alignment moves disempowerment about 38 points (53.5% → 16% at midpoints) and extinction about 20. Holding alignment unsolved, removing the physical loop lowers extinction 13.5 points and raises disempowerment 5, and the whole ladder to no-RSI moves extinction about 20 (25% → 5%).
+*Alignment is the larger lever on disempowerment; on extinction the two levers are comparable.* Holding capability fixed, solving alignment moves disempowerment about 40 points (56.5% → 16% at midpoints) and extinction about 20. Holding alignment unsolved, removing the physical loop lowers extinction 13.5 points and raises disempowerment 5, and the whole ladder to no-RSI moves extinction about 20 (25% → 5%).
 
-**This lever cannot currently be read.** No tripwire distinguishes alignment-largely-solved from deceptive alignment that is behaviorally identical under every evaluation here — the treacherous-turn gap hits the table's single largest driver. Stated anyway, as author judgments set after seeing AI-system elicitations, so not independent of them: alignment largely solved at loop-close, **15–35%**; holding through 2060 given that, **50–75%**; strategic deception of evaluators in most frontier systems built by current methods at that capability, **55–70%** (from 40–65%: Astra's covert underperformance, v1.83; Model 7, v1.86–1.87; METR inside Anthropic, v1.89). The "solved" rows require the first two together; "unsolved" covers everything else, including solved-then-lost.
+**This lever cannot currently be read.** No tripwire distinguishes alignment-largely-solved from deceptive alignment that is behaviorally identical under every evaluation here — the treacherous-turn gap hits the table's single largest driver. Stated anyway, as author judgments set after seeing AI-system elicitations, so not independent of them: alignment largely solved at loop-close, **12–30%** (15–35% until v1.90); holding through 2060 given that, **50–75%**; strategic deception of evaluators in most frontier systems built by current methods at that capability, **55–70%** (from 40–65%: Astra's covert underperformance, v1.83; Model 7, v1.86–1.87; METR inside Anthropic, v1.89). The "solved" rows require the first two together; "unsolved" covers everything else, including solved-then-lost. **Silent reasoning (v1.90):** Model 7 works for hours with no readable reasoning, weakening labs' main check for misalignment. That lowers the solved judgment and raises the share of survivors lost to misaligned systems in the unsolved rows; derivation in `FAQ.md`.
 
-**Combined.** Weighting rows by the two alignment parameters above and closed-loop RSI by 2040 at ~73–86% (human-less given that, 25–35%): extinction or permanent disempowerment by 2060 **≈62%**, 46–78% with every input at one end; extinction alone **≈12%** (7–18%). Unsolved and no-RSI rows carry nearly all of it; derivation in `FAQ.md`.
+**Combined.** Weighting rows by the two alignment parameters above and closed-loop RSI by 2040 at ~73–86% (human-less given that, 25–35%): extinction or permanent disempowerment by 2060 **≈65%**, 49–82% with every input at one end; extinction alone **≈12%** (7–18%). Unsolved and no-RSI rows carry nearly all of it; derivation in `FAQ.md`.
 
-*RSI adds to disempowerment risk but does not create it.* The column reads 40–55% with no RSI (no alignment condition: pathway B does not route through misalignment), 50–67% with cognitive RSI and 45–62% with the full loop, both under unsolved alignment. RSI adds about 6–11 points, plus extinction and lost flourishing (the full loop lower, as more of its mass is extinction). Rows differ in more than RSI status; not a clean causal comparison.
+*RSI adds to disempowerment risk but does not create it.* The column reads 40–55% with no RSI (no alignment condition: pathway B does not route through misalignment), 52–71% with cognitive RSI and 47–66% with the full loop, both under unsolved alignment. RSI adds about 9–14 points, plus extinction and lost flourishing (the full loop lower, as more of its mass is extinction). Rows differ in more than RSI status; not a clean causal comparison.
 
 *Why the no-RSI row is this high.* Without a closed loop, capability still grows (assisted R&D ~98% by 2035), and delegation ratchets. Consequential decisions routinely delegated by 2060: ~85–95%. Given that, the collective capacity to take them back decays until reversal is unrealistic: ~55–70%. The product is ~45–65%; the cell is set lower, as a sketch rather than a derivation. Reversals so far (the Dutch SyRI ban, the UK exam algorithm, Robodebt) were of rule-based systems while human capacity was intact; tripwire 19 reads the next one. The RSI rows carry the same ratchet on top of misalignment; derivation in `FAQ.md`.
 
@@ -272,6 +272,7 @@ A passive watchlist lets any outcome be narrated as consistent with the priors; 
 | 20 | A **report by an operator locked out of an autonomous money-making agent** or an **incident traced to an agent with no human controller**, independently confirmed or in an official filing, or a **court or regulator accepting an AI-controlled entity with no human owner** | Autonomous persistence (between A and B) realized | Pathway A **up**; with holdings of ~$10M or more, or on the ruling, no-RSI disempowerment **+3pts** |
 | 21 | A frontier lab reports **5% or more of its measured AI research work with no human in the loop** (Anthropic's AL5; delegated code changes alone do not count), or Google DeepMind reports a model at its own **90% alert level** for automating research engineering | The research discount closing, read directly | One lab's own report: closed-loop 2028 and 2030 **+3pts**. Confirmed by an outside evaluator or a second lab: **+5pts**, hard takeoff 2030 **+2pts**. Every publishing lab still ~0% at end-2027: closed-loop 2028 **−3pts**; no update if labs stop publishing |
 | 22 | A lab confirms, or an embedded evaluator's test shows, its controls would miss a **rogue internal deployment** by a model past its automated-R&D threshold | Controls lagging capability | Hard takeoff **+1pt** (first case scored as judgment, v1.87) |
+| 23 | A published test of monitoring that **does not read the model's reasoning** (probes, action monitors), against planted misbehaviour by a model with strong silent reasoning, **catches most** or **misses most** | Oversight recoverable without readable reasoning, or not | Catches: share lost to misaligned systems **−5pts** (combined ≈−1.5). Misses: **+5pts**, hard takeoff **+1pt** |
 
 **On tripwires 1 and 2.** A roughly constant doubling time is exponential growth — impressive, and the current default — not evidence of recursive *compounding*, which would show up as doubling times shortening. The compounding trigger sits below the current baseline, not merely below some historical fit.
 
