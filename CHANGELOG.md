@@ -1654,7 +1654,7 @@ The main text's incident axis now keeps the reading and points there. The AISI-v
 
 **Also:** Anthropic's automation index (~51% at "AI leads", none at full autonomy: tripwire 21 does not fire); Anthropic's first 14-day speed limit (capabilities use of Model 8 ~0.3% vs ~12%); OpenAI's EIM-1 full report (the "avoid intervention" reading withdrawn; an employee deliberately removed monitoring); OpenAI's safety-case requirement for every inference research job; the Vals RSI Index distorted by lab safeguards; an FT report of an internal Anthropic date of summer 2027 (secondhand); Japan funding "recursively self-improving" AI.
 
-**Tooling since v1.88:** scout v4.9 (local-model thread). The forecast thread has recommended keeping the local rating model running without further investment, since with clean labels it found 1 and 0 useful items on its own in two weeks; effort moves to saving primary texts and collapsing duplicates.
+**Tooling since v1.88:** scout v4.9 and v4.10 (local-model thread; v4.10 saves the full text of primary sources, up to 40,000 characters, for the weekly review). The forecast thread has recommended keeping the local rating model running without further investment, since with clean labels it found 1 and 0 useful items on its own in two weeks; effort moves to saving primary texts and collapsing duplicates.
 
 **Review questions** (blind first): the size of the deception move; whether METR's control finding should move hard takeoff beyond the v1.87 judgment; whether the tripwire 22 widening is sound; whether tripwires 7 or 16 should fire on METR's reported incidents.
 
